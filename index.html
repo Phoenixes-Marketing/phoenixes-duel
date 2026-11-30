@@ -20,6 +20,10 @@ function phxV05(h){
  const b='    const visible=revelados.has(card.uid);\n    const hidden=!visible && ((isFD(card.position)&&card.controller!==ME)||card.location===L.DECK||(card.location===L.HAND&&card.controller!==ME)||(card.location===L.EXTRA&&card.controller!==ME));\n    if(!hidden)showDetail(card.code);\n    clickHandler?.(card);\n  });\n}';
  if(h.split(a).length===2)h=h.replace(a,()=>b);
  const css='<style>#detail .dimg{max-width:100%;height:auto;object-fit:contain}#detail .dtext{line-height:1.65;overflow-wrap:anywhere}#detail h3{color:#eed5a0;letter-spacing:.04em}#detail .dstats{color:#eed5a0}#choice .cbtn:focus-visible{outline:2px solid #f5d48a;outline-offset:-2px}</style>';
+ const placeOld='const r=placeFromDrop(m) ?? decideAI(m,0);\n      return send(r);';
+ const placeNew='const preferred=placeFromDrop(m); if(preferred)return send(preferred);\n      if(m.type!==T.SELECT_PLACE || m.count!==1)return send(decideAI(m,0));\n      const opts=[]; const mask=m.field_mask>>>0;\n      for(const [loc,offset,label,n] of [[OCG.OcgLocation.MZONE,0,"工作區",5],[OCG.OcgLocation.SZONE,8,"魔陷區",5]]){for(let i=0;i<n;i++){if(((mask>>>(offset+i))&1)===0)opts.push({label:label+" "+(i+1),run:()=>send({type:R.SELECT_PLACE,places:[{player:m.player,location:loc,sequence:i}]})});}}\n      if(!opts.length)return send(decideAI(m,0));\n      return panel("選擇放置位置",opts);';
+ const autoOld='AUTO_KINDS = new Set([OCG.OcgMessageType.SELECT_PLACE,';
+ if(h.split(placeOld).length===2 && h.split(autoOld).length===2){h=h.replace(placeOld,()=>placeNew).replace(autoOld,()=>'AUTO_KINDS = new Set([');}
  return h.replace('</head>',()=>css+'</head>');
 }
 function patch(source,rows,extras,dictionary,translateSource){
