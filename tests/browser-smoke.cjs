@@ -73,9 +73,9 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     await startDuel(desktopRun.page);
 
     const fixedLayers = await desktopRun.page.evaluate(() => ({
-      phases: document.getElementById("phases")?.parentElement === document.body,
+      phases: document.getElementById("phases")?.parentElement?.classList.contains("divider"),
       prompt: document.getElementById("prompt")?.parentElement === document.body,
-      controls: document.getElementById("controles")?.parentElement === document.body,
+      controls: document.getElementById("controles")?.parentElement?.classList.contains("divider"),
     }));
     assert.deepEqual(fixedLayers, { phases: true, prompt: true, controls: true });
     const desktopGrid = await desktopRun.page.locator("#grid").evaluate((element) => element.getBoundingClientRect().toJSON());
@@ -92,20 +92,27 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     const boardLayout = await desktopRun.page.evaluate(() => {
       const grid = document.getElementById("grid");
       const owners = [...new Set([...grid.querySelectorAll('.slot[data-zone="m"]')].map((slot) => slot.dataset.owner))];
-      const pilesRight = owners.every((owner) => {
+      const gravesOutside = owners.every((owner) => {
         const monsters = [...grid.querySelectorAll(`.slot[data-owner="${owner}"][data-zone="m"]`)].map((slot) => slot.getBoundingClientRect());
-        const piles = [...grid.querySelectorAll(`.slot[data-owner="${owner}"][data-zone="gy"],.slot[data-owner="${owner}"][data-zone="banish"]`)].map((slot) => slot.getBoundingClientRect());
-        return piles.length === 2 && piles.every((pile) => pile.left > Math.max(...monsters.map((monster) => monster.left)));
+        const grave = grid.querySelector(`.slot[data-owner="${owner}"][data-zone="gy"]`)?.getBoundingClientRect();
+        return grave && (grave.left < Math.min(...monsters.map((monster) => monster.left)) || grave.left > Math.max(...monsters.map((monster) => monster.left)));
       });
+      const banishes = [...grid.querySelectorAll('.slot[data-zone="banish"]')].map((slot) => slot.getBoundingClientRect());
+      const monsterRows = [...grid.querySelectorAll('.slot[data-zone="m"]')].map((slot) => slot.getBoundingClientRect());
+      const horizontalBanish = banishes.length === 2 && banishes.every((slot) => slot.width > slot.height);
+      const banishCorners = Math.min(...banishes.map((slot) => slot.top)) < Math.min(...monsterRows.map((slot) => slot.top))
+        && Math.max(...banishes.map((slot) => slot.bottom)) > Math.max(...monsterRows.map((slot) => slot.bottom));
       const opponent = [...document.querySelectorAll("#cardLayer .card:not(.mine)")].find((card) => {
         const rect = card.getBoundingClientRect();
         return rect.width > 1 && rect.height > 1;
       });
       const rotation = Number(opponent?.style.transform.match(/rotateZ\(([-\d.]+)deg\)/)?.[1] || 0);
-      return { columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length, pilesRight, rotation };
+      return { columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length, gravesOutside, horizontalBanish, banishCorners, rotation };
     });
-    assert.equal(boardLayout.columns, 8, "牌桌沒有使用右側休假區／辭退區配置");
-    assert.equal(boardLayout.pilesRight, true, "休假區或辭退區沒有放在工作區右側");
+    assert.equal(boardLayout.columns, 7, "牌桌沒有恢復七欄配置");
+    assert.equal(boardLayout.gravesOutside, true, "休假區沒有維持在工作區外側");
+    assert.equal(boardLayout.horizontalBanish, true, "辭退區沒有使用橫向卡形");
+    assert.equal(boardLayout.banishCorners, true, "雙方辭退區沒有放在左下／右上的鏡像角落");
     assert.ok(Math.abs(boardLayout.rotation) >= 150, `對手卡牌方向沒有反轉：${boardLayout.rotation}`);
 
     await desktopRun.page.evaluate(() => {

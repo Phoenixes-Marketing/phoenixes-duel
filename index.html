@@ -384,13 +384,13 @@ globalThis.__phxBeforeAction=o=>{const card=duel.cards.get(phxIntentSourceUid);r
 function phxDuelUI13(h){
  const replace=(a,b)=>{if(h.split(a).length!==2)throw Error('PHX V0.6.3 anchor mismatch: '+a.slice(0,80));h=h.replace(a,()=>b);};
  replace('  slot(foe,"deck",0,"special","Deck");\n  for(let i=4;i>=0;i--) slot(foe,"st",i,"st","M/T");\n  blank();',
-  '  slot(foe,"deck",0,"special","Deck");\n  for(let i=4;i>=0;i--) slot(foe,"st",i,"st","M/T");\n  blank();blank();');
+  '  slot(foe,"deck",0,"special","Deck");\n  for(let i=4;i>=0;i--) slot(foe,"st",i,"st","M/T");\n  slot(foe,"banish",0,"banish","Desterradas");');
  replace('  slot(foe,"gy",0,"special","Cementerio");\n  for(let i=4;i>=0;i--) slot(foe,"m",i,"","Monstruo");\n  slot(foe,"banish",0,"banish","Desterradas");',
-  '  blank();\n  for(let i=4;i>=0;i--) slot(foe,"m",i,"","Monstruo");\n  slot(foe,"gy",0,"special","Cementerio");\n  slot(foe,"banish",0,"banish","Desterradas");');
+  '  slot(foe,"gy",0,"special","Cementerio");\n  for(let i=4;i>=0;i--) slot(foe,"m",i,"","Monstruo");\n  blank();');
  replace('  slot(ME,"banish",0,"banish","Desterradas");\n  for(let i=0;i<5;i++) slot(ME,"m",i,"","Monstruo");\n  slot(ME,"gy",0,"special","Cementerio");',
-  '  blank();\n  for(let i=0;i<5;i++) slot(ME,"m",i,"","Monstruo");\n  slot(ME,"gy",0,"special","Cementerio");\n  slot(ME,"banish",0,"banish","Desterradas");');
+  '  blank();\n  for(let i=0;i<5;i++) slot(ME,"m",i,"","Monstruo");\n  slot(ME,"gy",0,"special","Cementerio");');
  replace('  blank();\n  for(let i=0;i<5;i++) slot(ME,"st",i,"st","M/T");\n  slot(ME,"deck",0,"special","Deck");',
-  '  blank();\n  for(let i=0;i<5;i++) slot(ME,"st",i,"st","M/T");\n  slot(ME,"deck",0,"special","Deck");\n  blank();');
+  '  slot(ME,"banish",0,"banish","Desterradas");\n  for(let i=0;i<5;i++) slot(ME,"st",i,"st","M/T");\n  slot(ME,"deck",0,"special","Deck");');
  replace('function phxResetIntent(){\n  phxClearDecision(false);globalThis.__phxPlaceClick=null;globalThis.__phxPreviewCancel=null;phxPreferredTargetUid=null;',
   'function phxResetIntent(){\n  phxClearDecision(false);globalThis.__phxPlaceClick=null;globalThis.__phxPreviewCancel=null;globalThis.__phxDirectActivateUid=null;delete document.body.dataset.phxAction;document.getElementById("phx-zone-reopen")?.remove();phxPreferredTargetUid=null;');
  replace('  if(!zone)return false;const places=phxIdlePlaces(zone);if(!places.length)return false;const current=idle;\n  preferredPlace=null;hidePanel();V.quitarPrevia(false);phxBeginPlace(places,p=>{preferredPlace={zone,slot:p.sequence};o.run();},()=>{preferredPlace=null;if(current)armIdle(current);});return true;',
@@ -398,7 +398,7 @@ function phxDuelUI13(h){
  replace('  if(!foes.length){const target=document.getElementById("lpOpp")||document.getElementById("topbar");phxDecision(target,"",()=>{globalThis.__phxPreviewCancel=null;send(index);},cancel);return;}',
   '  if(!foes.length){const target=document.getElementById("lpOpp")||document.getElementById("topbar");phxDecision(target,"",()=>{globalThis.__phxPreviewCancel=null;send(index);},cancel);document.getElementById("phx-intent-arrow")?.remove();return;}');
  replace('      el.style.zIndex=z;\n      el.style.transform=`translate3d(${x}px,${y}px,${tz}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;',
-  '      if(!mine)rz+=180;\n      el.style.zIndex=z;\n      el.style.transform=`translate3d(${x}px,${y}px,${tz}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;');
+  '      if(!mine)rz+=180;if(loc===32)rz+=90;\n      el.style.zIndex=z;\n      el.style.transform=`translate3d(${x}px,${y}px,${tz}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;');
  replace('      const hidden = loc===L.HAND ? !mine\n                   : (loc===L.DECK || loc===L.EXTRA) ? true\n                   : isFD(card.position);',
   '      const hidden=globalThis.__phxDirectActivateUid===card.uid?false:loc===L.HAND?!mine:(loc===L.DECK||loc===L.EXTRA)?true:isFD(card.position);');
  replace('badge.textContent="原始 "+data.attack+"/"+data.defense;badge.style.transform=rz===90?"rotate(-90deg)":"none";',
@@ -409,22 +409,30 @@ function phxDuelUI13(h){
   'let phxLastBattleTarget=null;function popDamage(v,player){const target=phxLastBattleTarget&&els.get(phxLastBattleTarget);if(target){const r=target.getBoundingClientRect(),d=document.createElement("div");d.className="phx-card-damage";d.textContent="-"+v;d.style.left=(r.left+r.width/2)+"px";d.style.top=(r.top+r.height/2)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1050);}phxLastBattleTarget=null;}');
  replace('async function telegraphAttack(uid, targetUid){\n  const a=els.get(uid); if(!a) return;\n  a.classList.add("declaring");',
   'async function telegraphAttack(uid,targetUid){\n  const a=els.get(uid);if(!a)return;phxLastBattleTarget=targetUid??null;a.classList.add("declaring");if(!targetUid){toast("Ataque directo declarado");await sleep(360);a.classList.remove("declaring");return;}');
- h=h.replaceAll('repeat(7,var(--colw))','repeat(8,var(--colw))');
  h=h.replaceAll('V0.6.2','V0.6.3');
  h=h.replaceAll('v0.6.2','v0.6.3').replaceAll('0.6.2','0.6.3');
  const css=`
 html,body{max-width:100%;overflow-x:hidden!important}
-#grid{grid-template-columns:repeat(8,var(--colw))!important}
+#grid{grid-template-columns:repeat(7,var(--colw))!important;grid-template-rows:132px 132px 54px 132px 132px!important;column-gap:2px!important;row-gap:4px!important}
+#grid .slot[data-zone="banish"]{transform:rotate(90deg) scale(.72)!important}
+#grid .divider{grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:54px!important;position:relative!important;background:linear-gradient(90deg,transparent,#b9924b44 18%,#ead08a99 50%,#b9924b44 82%,transparent)!important;box-shadow:0 1px #d9bd7855,0 -1px #d9bd7833!important;overflow:visible!important}
+#grid .divider::before{content:"PHOENIXES DUEL";position:absolute;left:14px;top:50%;translate:0 -50%;color:#e1c47b55;font:800 9px/1 system-ui;letter-spacing:.24em}
+#grid .divider #phases{position:static!important;inset:auto!important;transform:none!important;width:auto!important;padding:3px!important;display:flex!important;gap:3px!important;background:#0b1221e8!important;border-radius:18px!important;box-shadow:0 6px 18px #0008!important}
+#grid .divider #phases>*{width:34px!important;height:34px!important;min-height:34px!important;border-radius:50%!important;font-size:15px!important;line-height:1!important;cursor:default}
+#grid .divider #controles{position:static!important;inset:auto!important;width:auto!important;gap:4px!important}
+#grid .divider #controles button{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;font-size:0!important;margin:0!important}
+#grid .divider #controles .cIco{font-size:15px!important}
+.contable::before{display:none!important}
 .phx-stats{bottom:-19px!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;font:900 15px/1 system-ui!important;letter-spacing:.03em!important;-webkit-text-stroke:3px #05070c;paint-order:stroke fill;filter:drop-shadow(0 2px 2px #000);z-index:30!important}
 .card.mine.facedown:not(.enMonton):not(.in-hand) .face.back::after{inset:0!important;background-size:100% 100%!important;mask-image:none!important;mix-blend-mode:screen!important}
 @keyframes phxOwnFaceBreath{from{opacity:.16;filter:brightness(.82) saturate(.82)}to{opacity:.48;filter:brightness(1.2) saturate(1.12)}}
 body[data-phx-action="activate"] .slot.phx-place-target{border-color:#76e8c9!important;box-shadow:inset 0 0 26px #4ce1b866,0 0 20px #4ce1b888!important}body[data-phx-action="set"] .slot.phx-place-target{border-color:#c7a2ff!important;box-shadow:inset 0 0 26px #996fe866,0 0 20px #996fe888!important}
 .phx-card-damage{position:fixed;z-index:700;translate:-50% -50%;color:#f12b2b;font:1000 clamp(42px,6vw,82px)/1 system-ui;-webkit-text-stroke:4px #310000;paint-order:stroke fill;text-shadow:0 4px 12px #000;pointer-events:none;animation:phxCardDamage 1.05s ease-out forwards}@keyframes phxCardDamage{0%{opacity:0;scale:.55}18%{opacity:1;scale:1.15}72%{opacity:1;scale:1}100%{opacity:0;translate:-50% -80%;scale:.9}}
 #phx-zone-reopen{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:610;width:auto;min-width:120px;padding:9px 14px;border:1px solid #d8b66f99;border-radius:7px;background:#111a2aed;color:#f4dfb1;font-weight:800}
-@media(min-width:901px){:root{--colw:184px!important;--mano-mia:1.82!important}#plane{translate:0 26px!important}}
+@media(min-width:901px){:root{--colw:150px!important;--mano-mia:1.82!important}#plane{translate:0 8px!important}#stage{padding-right:8px!important}}
 @media(max-width:900px){.phx-stats{bottom:-14px!important;font-size:10px!important;-webkit-text-stroke:2px #05070c}}
 `;
- const boot=`<script>(()=>{const minimize=()=>{const v=document.getElementById("zoneview");if(!v||getComputedStyle(v).display==="none")return;v.style.display="none";let b=document.getElementById("phx-zone-reopen");if(!b){b=document.createElement("button");b.id="phx-zone-reopen";b.textContent="繼續選牌";b.onclick=e=>{e.stopPropagation();v.style.display="flex";b.remove();};document.body.appendChild(b);}};document.addEventListener("pointerdown",e=>{const v=document.getElementById("zoneview");if(v&&getComputedStyle(v).display!=="none"&&e.target===v){e.stopPropagation();document.body.classList.contains("phx-selecting")?minimize():v.style.setProperty("display","none");}},true);document.addEventListener("click",e=>{if(e.target.closest("#zoneview .zvclose")&&document.body.classList.contains("phx-selecting"))setTimeout(minimize,0);},true);})();<\/script>`;
+ const boot=`<script>(()=>{const divider=document.querySelector("#grid .divider"),phases=document.getElementById("phases"),controls=document.getElementById("controles"),icons={DP:["▣","抽牌階段"],SP:["◇","準備階段"],M1:["Ⅰ","主要階段 1"],BP:["⚔","戰鬥階段"],M2:["Ⅱ","主要階段 2"],EP:["■","結束階段"]};if(divider){divider.append(phases,controls);for(const phase of phases.children){const [icon,label]=icons[phase.dataset.p]||["•",phase.textContent];phase.textContent=icon;phase.title=label;phase.setAttribute("aria-label",label);}const next=document.getElementById("btnFase"),end=document.getElementById("btnFin");if(next){next.title="下一階段";next.setAttribute("aria-label","下一階段");}if(end){end.title="結束回合";end.setAttribute("aria-label","結束回合");}}const minimize=()=>{const v=document.getElementById("zoneview");if(!v||getComputedStyle(v).display==="none")return;v.style.display="none";let b=document.getElementById("phx-zone-reopen");if(!b){b=document.createElement("button");b.id="phx-zone-reopen";b.textContent="繼續選牌";b.onclick=e=>{e.stopPropagation();v.style.display="flex";b.remove();};document.body.appendChild(b);}};document.addEventListener("pointerdown",e=>{const v=document.getElementById("zoneview");if(v&&getComputedStyle(v).display!=="none"&&e.target===v){e.stopPropagation();document.body.classList.contains("phx-selecting")?minimize():v.style.setProperty("display","none");}},true);document.addEventListener("click",e=>{if(e.target.closest("#zoneview .zvclose")&&document.body.classList.contains("phx-selecting"))setTimeout(minimize,0);},true);})();<\/script>`;
  return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
 }
 function patch(source,rows,extras,dictionary,translateSource){
