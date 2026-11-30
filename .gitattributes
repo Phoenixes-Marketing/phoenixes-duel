@@ -1,0 +1,4 @@
+index.html text eol=lf
+*.md text eol=lf
+*.cjs text eol=lf
+engine/chunks/*.part -text
