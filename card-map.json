@@ -25,11 +25,13 @@
   },
   {
     "slot": 4,
-    "base": null,
-    "code": null,
+    "base": 63749102,
+    "code": 63749102,
     "alias": null,
     "name": "少年股神—石投顧",
-    "desc": "①：此卡向守備表示同仁攻擊的戰鬥步驟才能發動。此回合此卡的攻擊力下降400，向守備表示同仁攻擊的場合，給予攻擊力超過那個守備力數值的戰鬥傷害。"
+    "desc": "①：此卡向守備表示同仁攻擊的戰鬥步驟才能發動。此回合此卡的攻擊力下降400，向守備表示同仁攻擊的場合，給予攻擊力超過那個守備力數值的戰鬥傷害。",
+    "source": "ProjectIgnis/CardScripts/official/c63749102.lua",
+    "scriptSha": "afbac82c3a98531ec9acd89b0852dcbcb5c7b769"
   },
   {
     "slot": 5,
@@ -81,11 +83,13 @@
   },
   {
     "slot": 11,
-    "base": null,
-    "code": null,
+    "base": 78706415,
+    "code": 78706415,
     "alias": null,
     "name": "西趴仔—Kerry",
-    "desc": "此卡反轉的場合發動。雙方手牌、場上、休假區全部的卡回到牌組。那之後，雙方從牌組抽5張卡。"
+    "desc": "此卡反轉的場合發動。雙方手牌、場上、休假區全部的卡回到牌組。那之後，雙方從牌組抽5張卡。",
+    "source": "ProjectIgnis/CardScripts/official/c78706415.lua",
+    "scriptSha": "2c497c4428f136de392c582758d6aa31ac4b5f35"
   },
   {
     "slot": 12,
@@ -177,27 +181,33 @@
   },
   {
     "slot": 23,
-    "base": null,
-    "code": null,
+    "base": 42829885,
+    "code": 42829885,
     "alias": null,
     "name": "呀!不要拍我",
-    "desc": "①：確認對方的手牌，選那之中1張回到牌組。"
+    "desc": "①：確認對方的手牌，選那之中1張回到牌組。",
+    "source": "ProjectIgnis/CardScripts/official/c42829885.lua",
+    "scriptSha": "eb362147e16f1a063a825343486705e6d665c3c8"
   },
   {
     "slot": 24,
-    "base": null,
-    "code": null,
+    "base": 17375316,
+    "code": 17375316,
     "alias": null,
     "name": "當沖",
-    "desc": "①：支付1000生命值才能發動。確認對方的手牌，選那之中1張捨棄。"
+    "desc": "①：支付1000生命值才能發動。確認對方的手牌，選那之中1張捨棄。",
+    "source": "ProjectIgnis/CardScripts/official/c17375316.lua",
+    "scriptSha": "cb4aa32d239045a75ad0d39ff77961f37e96a927"
   },
   {
     "slot": 25,
-    "base": null,
-    "code": null,
+    "base": 4031928,
+    "code": 4031928,
     "alias": null,
     "name": "心變・另謀高就",
-    "desc": "①：以對方場上1位同仁為對象才能發動。直到回合結束階段得到該同仁的控制權。"
+    "desc": "①：以對方場上1位同仁為對象才能發動。直到回合結束階段得到該同仁的控制權。",
+    "source": "ProjectIgnis/CardScripts/official/c4031928.lua",
+    "scriptSha": "645b53a50be81de8c6fe4bbaae946844c71a70ed"
   },
   {
     "slot": 26,
@@ -233,11 +243,13 @@
   },
   {
     "slot": 30,
-    "base": null,
-    "code": null,
+    "base": 74191942,
+    "code": 74191942,
     "alias": null,
     "name": "不期不待・不受傷害",
-    "desc": "①：從我方牌組把5張卡給對方觀看，對方從那之中選擇1張。那1張加入我方手牌，剩下的卡全都送去休假區。"
+    "desc": "①：從我方牌組把5張卡給對方觀看，對方從那之中選擇1張。那1張加入我方手牌，剩下的卡全都送去休假區。",
+    "source": "ProjectIgnis/CardScripts/official/c74191942.lua",
+    "scriptSha": "df9cbd35a3846a12157fe5bfa484e3a3e7b6f956"
   },
   {
     "slot": 31,
