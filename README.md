@@ -9,5 +9,5 @@
 - [總規格、研究證據、決策、里程碑與交接](docs/PROJECT-HANDOFF.md)（2026-11-30）
 - 主線候選：Era/Goat WebAssembly 規則引擎，先完成授權及瀏覽器 PoC。
 - Duel Arena：動畫/多人架構參考；直接重用授權尚未確認。
-- 同事版本：獨立 reference 分支規劃，不作主線既定引擎；備份狀態見交接文件。
+- 同事版本：[reference/colleague-v1](https://github.com/Phoenixes-Marketing/phoenixes-duel/tree/reference/colleague-v1) 已完整備份 48 檔，不作主線既定引擎。
 - 本專案未部署；不修改原抽卡網站。
