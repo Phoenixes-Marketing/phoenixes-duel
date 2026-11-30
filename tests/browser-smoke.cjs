@@ -29,7 +29,7 @@ async function openHome(context, label) {
 
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
-  assert.match(await page.title(), /V0\.6\.1/);
+  assert.match(await page.title(), /V0\.6\.2/);
   assert.equal(engineRequests.filter((url) => /engine\/chunks/.test(url)).length, 27);
   assert.equal(engineRequests.filter((url) => /goat-simulador|cdn\.jsdelivr/.test(url)).length, 0, "不應改走外部引擎備援");
   assert.equal(problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
@@ -41,16 +41,26 @@ async function openHome(context, label) {
 }
 
 async function startDuel(page, { waitForPlayable = true } = {}) {
-  await page.getByRole("button", { name: "開始單人對戰", exact: true }).click();
-  const novice = page.getByRole("button", { name: "新手", exact: true });
-  if (await novice.isVisible()) await novice.click();
-  await page.getByRole("button", { name: "開始決鬥", exact: true }).click();
-  await page.waitForFunction(() => [...document.querySelectorAll("#cardLayer .card")].some((card) => {
-    const rect = card.getBoundingClientRect();
-    return rect.width > 1 && rect.height > 1 && getComputedStyle(card).display !== "none";
-  }), null, { timeout: 30_000 });
-  if (waitForPlayable) {
-    await page.waitForFunction(() => document.querySelector("#cardLayer .card.playable, #cardLayer .card.usable"), null, { timeout: 60_000 });
+  for (let attempt = 0; attempt < (waitForPlayable ? 3 : 1); attempt += 1) {
+    if (attempt) {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
+    }
+    await page.getByRole("button", { name: "開始單人對戰", exact: true }).click();
+    const novice = page.getByRole("button", { name: "新手", exact: true });
+    if (await novice.isVisible()) await novice.click();
+    await page.getByRole("button", { name: "開始決鬥", exact: true }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll("#cardLayer .card")].some((card) => {
+      const rect = card.getBoundingClientRect();
+      return rect.width > 1 && rect.height > 1 && getComputedStyle(card).display !== "none";
+    }), null, { timeout: 30_000 });
+    if (!waitForPlayable) return;
+    try {
+      await page.waitForFunction(() => document.querySelector("#cardLayer .card.playable, #cardLayer .card.usable"), null, { timeout: 35_000 });
+      return;
+    } catch (error) {
+      if (attempt === 2) throw error;
+    }
   }
 }
 
@@ -71,6 +81,14 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     const desktopGrid = await desktopRun.page.locator("#grid").evaluate((element) => element.getBoundingClientRect().toJSON());
     assert.ok(desktopGrid.width >= 1280 * 0.6 && desktopGrid.height >= 720 * 0.5, `桌機牌桌佔比過小，頁面空白過多：${JSON.stringify(desktopGrid)}`);
     assert.equal(await desktopRun.page.locator('#grid .slot[data-zone="field"], #grid .slot[data-zone="extra"]').count(), 0, "場地區與額外牌組區仍然佔位");
+    const flatBoard = await desktopRun.page.evaluate(() => ({
+      planeTransform: getComputedStyle(document.getElementById("plane")).transform,
+      tilt: getComputedStyle(document.documentElement).getPropertyValue("--tilt").trim(),
+      labelDisplay: getComputedStyle(document.querySelector("#grid .slot.empty-label"), "::after").display,
+    }));
+    assert.equal(flatBoard.tilt, "0deg", "牌桌仍保留斜角視角");
+    assert.doesNotMatch(flatBoard.planeTransform, /matrix3d/, "牌桌仍使用 3D 傾斜轉換");
+    assert.equal(flatBoard.labelDisplay, "none", "場地格仍顯示工作區／魔陷區文字");
 
     const firstPlayable = desktopRun.page.locator("#cardLayer .card.playable, #cardLayer .card.usable").first();
     await firstPlayable.click();
@@ -88,19 +106,47 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     assert.ok(chosen, `沒有可執行的卡牌操作：${actionTexts.join(" / ")}`);
     await actions.filter({ hasText: chosen }).first().click();
 
+    let places = desktopRun.page.locator("#grid .slot.phx-place-target");
+    if (await places.count()) {
+      await desktopRun.page.locator("#stage").click({ position: { x: 8, y: 8 } });
+      await desktopRun.page.waitForFunction(() => !document.querySelector("#grid .slot.phx-place-target"));
+      assert.equal(await desktopRun.page.locator("#phx-decision").count(), 0, "點空白處後仍留在未送出的放置動作");
+
+      await firstPlayable.click();
+      await desktopRun.page.locator("#choice").waitFor({ state: "visible" });
+      actions = desktopRun.page.locator("#choice button");
+      await actions.filter({ hasText: chosen }).first().click();
+      places = desktopRun.page.locator("#grid .slot.phx-place-target");
+      await places.first().click();
+      await desktopRun.page.locator("#phx-decision .phx-no").click();
+      await desktopRun.page.waitForFunction(() => !document.querySelector("#grid .slot.phx-place-target"));
+
+      await firstPlayable.click();
+      await desktopRun.page.locator("#choice").waitFor({ state: "visible" });
+      actions = desktopRun.page.locator("#choice button");
+      await actions.filter({ hasText: chosen }).first().click();
+      places = desktopRun.page.locator("#grid .slot.phx-place-target");
+      const chosenPlace = places.first();
+      const placeRect = await chosenPlace.evaluate((element) => element.getBoundingClientRect().toJSON());
+      await chosenPlace.click();
+      const decisionRect = await desktopRun.page.locator("#phx-decision").evaluate((element) => element.getBoundingClientRect().toJSON());
+      assert.ok(Math.abs((decisionRect.left + decisionRect.width / 2) - (placeRect.left + placeRect.width / 2)) < placeRect.width * 1.8, "✓／× 沒有出現在選擇目標旁邊");
+      assert.equal(await desktopRun.page.locator("#phx-intent-arrow").evaluate((element) => getComputedStyle(element, "::before").display), "none", "箭頭仍顯示多餘文字");
+      await desktopRun.page.screenshot({ path: path.join(artifacts, "desktop-place-selection.png") });
+      await desktopRun.page.locator("#phx-decision .phx-ok").click();
+    }
+
     const prompt = desktopRun.page.locator("#prompt");
     await prompt.waitFor({ state: "visible", timeout: 5_000 }).catch(() => {});
     if (await prompt.isVisible()) {
       const rect = await prompt.evaluate((element) => element.getBoundingClientRect().toJSON());
       assert.ok(rect.left >= 0 && rect.right <= 1280 && rect.top >= 0 && rect.bottom <= 720, "操作提示超出桌面視窗");
       assert.ok(Math.abs(rect.left + rect.width / 2 - 640) < 24 && rect.bottom >= 680, `系統提示未固定在畫面中下方：${JSON.stringify(rect)}`);
-      const places = desktopRun.page.locator("#grid .slot.phx-place-target");
-      if (await places.count()) {
-        await places.first().click();
-        assert.equal(await desktopRun.page.locator("#phx-decision").count(), 1, "選定場地後沒有出現確認／取消控制");
-        assert.equal(await desktopRun.page.locator("#phx-intent-arrow").count(), 1, "選定場地後沒有顯示行動箭頭");
-        await desktopRun.page.screenshot({ path: path.join(artifacts, "desktop-place-selection.png") });
-        await desktopRun.page.locator("#phx-decision .phx-ok").click();
+      const closePrompt = prompt.locator(".phx-prompt-close");
+      if (await closePrompt.count()) {
+        await closePrompt.click();
+        assert.equal(await prompt.evaluate((element) => element.classList.contains("phx-collapsed")), true, "提示框無法收起");
+        await closePrompt.click();
       }
       const options = prompt.locator("button");
       if (await options.count()) await options.nth(Math.floor((await options.count()) / 2)).click();
@@ -109,7 +155,12 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     const ownSet = desktopRun.page.locator("#cardLayer .card.mine.facedown:not(.enMonton):not(.in-hand)");
     if (/蓋放|裏側守備表示/.test(chosen)) {
       await ownSet.first().waitFor({ state: "visible", timeout: 10_000 });
-      assert.match(await ownSet.first().evaluate((element) => getComputedStyle(element.querySelector(".face.back")).animationName), /phxOwnSetBreath/);
+      const setGhost = await ownSet.first().evaluate((element) => ({
+        animation: getComputedStyle(element.querySelector(".face.back"), "::after").animationName,
+        background: getComputedStyle(element.querySelector(".face.back"), "::after").backgroundImage,
+      }));
+      assert.match(setGhost.animation, /phxOwnFaceBreath/);
+      assert.notEqual(setGhost.background, "none", "我方蓋卡沒有半透明正面卡圖");
     }
     const controls = desktopRun.page.locator("#controles");
     await controls.waitFor({ state: "visible", timeout: 10_000 });

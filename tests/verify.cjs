@@ -21,7 +21,8 @@ const actual = crypto.createHash("sha1").update(header).update(source).digest("h
 assert.equal(actual, expected, "27 段重組後與固定 OCGCore 原始檔不同；請檢查換行轉換");
 
 assert.match(index, /function phxDuelUI10\(h\)/);
-assert.match(index, /replaceAll\('V0\.6\.0','V0\.6\.1'\)/);
+assert.match(index, /function phxDuelUI12\(h\)/);
+assert.match(index, /replaceAll\('V0\.6\.1','V0\.6\.2'\)/);
 assert.match(index, /function phxDuelUI11\(h\)/);
 assert.match(index, /Math\.max\(1800,Math\.min\(3400/);
 assert.match(index, /repeat\(7,var\(--colw\)\)/);
@@ -33,7 +34,16 @@ assert.match(index, /function phxEffectChoice\(raw,fallbackCode,index=0\)/);
 assert.match(index, /請依完整效果內容選擇/);
 assert.match(index, /id=\"phx-zone-search\"/);
 assert.match(index, /bottom:18px!important/);
+assert.match(index, /function phxPreviewAttack\(card,index,send,m\)/);
+assert.match(index, /function phxRunIdleAction\(card,o\)/);
+assert.match(index, /phxOwnFaceBreath/);
+assert.match(index, /--tilt:0deg!important/);
+assert.match(index, /function popDamage\(\)\{/);
+const engineText = source.toString("utf8");
+assert.match(engineText, /c97077563\.lua/);
+assert.match(engineText, /Duel\.SpecialSummonStep\(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK\)/);
+assert.match(engineText, /c:SetCardTarget\(tc\)/);
 assert.doesNotMatch(index, /PHX finish anchor missing if\(chosen\.length/);
 
 console.log(`OK: 27 段引擎 ${source.length.toLocaleString()} bytes，SHA-1 ${actual}`);
-console.log("OK: V0.6.1 直接選取、確認操作與介面補丁存在");
+console.log("OK: V0.6.2 可取消預覽、正面牌桌與發薪日規則腳本存在");
