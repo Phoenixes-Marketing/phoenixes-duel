@@ -1,8 +1,8 @@
-# Phoenixes Duel — V0.6.4 Field Scale and Flow
+# Phoenixes Duel — V0.6.5 User-Calibrated Field Layout
 
 牌桌尺寸與位置可在獨立的 [配置實驗室](layout-lab.html) 調整；舞台以完整網頁寬高為 100% 基準，28 個牌區可逐格移動與縮放，手牌、牌桌、卡牌檢視、提示框及回合按鈕也能獨立配置。完成後使用「複製參數」回傳配置 JSON。此頁不會修改正式對戰資料。
 
-40 張固定牌組已配置，繁體中文化主要操作、大廳、提示、區域與回合。原本 OCGCore WASM 保留。V0.6.4 放大牌桌、縮小手牌，將階段流程固定在雙方牌區中央，並改善生命值、蓋卡、攻守數值與直接攻擊確認位置。尚未完成完整 04 裁定、實體手機、Safari 及多人對戰測試。
+40 張固定牌組已配置，繁體中文化主要操作、大廳、提示、區域與回合。原本 OCGCore WASM 保留。V0.6.5 套用使用者以 1920×1080 配置實驗室校準的版面，並將鏡像角落、中央回合提示與兩組階段控制精確對齊。尚未完成完整 04 裁定、實體手機、Safari 及多人對戰測試。
 
 來源：Goat Format Simulator commit 12c0f5ec3a5a4049d5c8d9f0c21fbf31df803f35（AGPL-3.0-or-later），完整來源 https://github.com/cecco2003/goat-format-simulator/tree/12c0f5ec3a5a4049d5c8d9f0c21fbf31df803f35 。
 補充六張 Lua 原型：Project Ignis CardScripts（Copyright 2020 Project Ignis contributors，AGPL-3.0-or-later；https://github.com/ProjectIgnis/CardScripts）。各腳本 blob SHA 與來源路徑見 card-map.json；修改與補充腳本完整保留在 index.html。兩方固定 40 張，新增卡數據依同事參考版，Google Drive 已確認 00–40 PNG 清單齊全，未逐張讀取圖內文字。沿用既有 WebP，未另行公開原始 PNG。衍生物仍文字顯示。
@@ -10,6 +10,14 @@
 靜態驗證：直接以固定來源 HTML 執行 patch，生成 4634591 字元，40 個不同牌組 ID、40 個卡圖映射、221 個固定翻譯詞及動態翻譯。未執行實際對局，部分罕見訊息/引擎原始錯誤仍可能未翻譯；新增 Lua 相容性需真機對局驗證。04 與 2005 規則差異未完成核對。不要視為正式版。
 
 透過既有獨立 Pages 網址進入試玩（若設定仍指向本分支）。不修改原抽卡專案。
+
+## V0.6.5（2026-12-01）
+
+- 以使用者回傳的 1920×1080 配置為正式桌機基準，依視窗等比例縮放；牌桌與卡牌檢視欄上下置中並保留右側提示空間。
+- 生命值角落改成完全鏡像，雙方辭退區的細微偏移取平均，維持一致的上下左右留白。
+- 六階段展示與「下一階段／結束回合」皆為水平排列，兩個群組的垂直中心落在同一條水平線。
+- 「第 1 回合 — 對方／我方」等回合提示改以牌桌中心定位，不受左側卡牌檢視欄影響。
+- 詳細變更見 `docs/V0.6.5-CHANGELOG.md`。
 
 ## V0.6.4（2026-12-01）
 

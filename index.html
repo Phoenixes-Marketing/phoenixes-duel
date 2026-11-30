@@ -484,6 +484,43 @@ body.phx-side-collapsed #side{width:58px!important;min-width:58px!important;max-
  const boot=`<script>(()=>{const icons={DP:["抽牌","抽牌階段"],SP:["準備","準備階段"],M1:["主要 1","主要階段 1"],BP:["戰鬥","戰鬥階段"],M2:["主要 2","主要階段 2"],EP:["結束","結束階段"]},mount=()=>{const divider=document.querySelector("#grid .divider"),phases=document.getElementById("phases"),controls=document.getElementById("controles"),lpOpp=document.getElementById("lpOpp"),lpMe=document.getElementById("lpMe"),blanks=[...document.querySelectorAll("#grid .slot.blank")];if(phases)for(const phase of phases.children){const item=icons[phase.dataset.p];if(item){phase.textContent=item[0];phase.title=item[1];phase.setAttribute("aria-label",item[1]);}}if(divider&&phases&&phases.parentElement!==divider)divider.appendChild(phases);if(divider&&controls&&controls.parentElement!==divider)divider.appendChild(controls);if(blanks.length>=2){blanks[0].classList.add("phx-lp-corner","phx-lp-opp");blanks[1].classList.add("phx-lp-corner","phx-lp-me");if(lpOpp&&lpOpp.parentElement!==blanks[0])blanks[0].appendChild(lpOpp);if(lpMe&&lpMe.parentElement!==blanks[1])blanks[1].appendChild(lpMe);}};mount();requestAnimationFrame(()=>{mount();requestAnimationFrame(mount);});const grid=document.getElementById("grid");if(grid)new MutationObserver(mount).observe(grid,{childList:true});const close=document.getElementById("phxDetailClose");if(close){close.textContent="收起卡牌資訊";close.title="收起或展開左側卡牌資訊";close.onclick=()=>{if(matchMedia("(min-width:901px)").matches){const collapsed=document.body.classList.toggle("phx-side-collapsed");close.textContent=collapsed?"展開卡牌資訊":"收起卡牌資訊";requestAnimationFrame(()=>dispatchEvent(new Event("resize")));}else document.body.classList.remove("phx-detail-open");};}const full=document.getElementById("btnPantalla"),syncFull=()=>{if(!full)return;const active=!!document.fullscreenElement;full.textContent=active?"↙":"⛶";full.title=active?"退出全螢幕":"進入全螢幕";full.setAttribute("aria-label",full.title);};syncFull();document.addEventListener("fullscreenchange",syncFull);})();<\/script>`;
  return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
 }
+function phxDuelUI15(h){
+ const replace=(a,b)=>{if(h.split(a).length!==2)throw Error('PHX V0.6.5 anchor mismatch: '+a.slice(0,80));h=h.replace(a,()=>b);};
+ replace('        const spread=Math.min(CW*0.80*sc, (grid.offsetWidth*0.62)/Math.max(n,1));',
+  '        const spread=innerWidth>900?86.9565:Math.min(CW*0.80*sc, (grid.offsetWidth*0.62)/Math.max(n,1));');
+ replace('        y = mine ? grid.offsetHeight - CH*((innerWidth>900?0.44:0.12)+(innerWidth>900?0.16:0.14)*sc) + arc\n                 : -CH*(0.30+0.30*sc) - arc;',
+  '        y = mine ? grid.offsetHeight - CH*((innerWidth>900?0.09:0.12)+(innerWidth>900?0.17:0.14)*sc) + arc\n                 : -CH*(innerWidth>900?(0.20+0.23*sc):(0.30+0.30*sc)) - arc;');
+ replace('        rz = (mine?1:-1)*off*2.6; rx=-TILT; tz=mine?90:110; z=50+idx;',
+  '        rz = innerWidth>900?(mine?off*3.5:0):(mine?1:-1)*off*2.6; rx=-TILT; tz=mine?90:110; z=50+idx;');
+ h=h.replaceAll('V0.6.4','V0.6.5').replaceAll('v0.6.4','v0.6.5').replaceAll('0.6.4','0.6.5');
+ const css=`
+@media(min-width:901px){
+ :root{--colw:145px!important;--mano-mia:.97826!important;--mano-rival:.73913!important;--phx-board-x:480px;--phx-board-y:89px;--phx-board-scale:.92;--phx-side-x:75px;--phx-side-y:89px;--phx-side-scale:1.05;--phx-prompt-x:1675px;--phx-prompt-y:850px;--phx-prompt-scale:.93;--phx-actions-x:1409px;--phx-actions-y:521px;--phx-actions-scale:1.2;--phx-banner-x:1067.42px;--phx-banner-y:465px;--phx-topbar-h:80px}
+ #topbar{height:var(--phx-topbar-h)!important;min-height:var(--phx-topbar-h)!important}
+ #wrap{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important}
+ #stage{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important;padding:0!important;overflow:hidden!important}
+ #plane{position:absolute!important;left:var(--phx-board-x)!important;top:var(--phx-board-y)!important;translate:0!important;transform:scale(var(--phx-board-scale))!important;transform-origin:0 0!important}
+ #grid{padding:70px!important;grid-template-columns:repeat(7,145px)!important;grid-template-rows:170px 170px 80px 170px 170px!important;column-gap:20px!important;row-gap:20px!important}
+ #side{display:block!important;position:fixed!important;inset:auto!important;left:var(--phx-side-x)!important;top:var(--phx-side-y)!important;width:350px!important;min-width:350px!important;max-width:350px!important;height:860px!important;transform:scale(var(--phx-side-scale))!important;transform-origin:0 0!important;resize:none!important;overflow:auto!important;z-index:120!important}
+ #grid .phx-lp-opp{translate:34px -292px!important;scale:1.4!important}
+ #grid .phx-lp-me{translate:-34px 292px!important;scale:1.4!important}
+ #grid .slot[data-zone="banish"][data-owner="0"]{translate:0 4px!important}
+ #grid .slot[data-zone="banish"][data-owner="1"]{translate:0 -4px!important}
+ #grid .divider{width:100%!important;justify-self:stretch!important}
+ #grid .divider #phases{gap:12px!important;padding:0!important;border-radius:4px!important;background:transparent!important;transform:scale(1.05)!important;transform-origin:center!important}
+ #grid .divider #phases>*{width:100px!important;height:35px!important;min-height:35px!important;margin:0!important;border-radius:4px!important;background:#121c31!important;color:#bcc7d7!important;font-size:12px!important}
+ #grid .divider #phases>*+*{margin-left:0!important}#grid .divider #phases>*+*::before{display:none!important}
+ #grid .divider #phases>*.on{border-color:#e0b864!important;background:#121c31!important;color:#f2cb68!important;box-shadow:inset 0 0 0 1px #e0b8643d!important}
+ #banner{position:fixed!important;left:var(--phx-banner-x)!important;top:var(--phx-banner-y)!important}
+ #grid .divider #controles{position:absolute!important;inset:auto -70px auto auto!important;top:50%!important;display:flex;flex-direction:row!important;align-items:center!important;gap:8px!important;width:auto!important;transform:translateY(-50%) scale(1.30435)!important;transform-origin:right center!important;z-index:360!important}
+ #grid .divider #controles button{width:auto!important;min-width:96px!important;height:38px!important;min-height:38px!important;padding:0 13px!important;border-radius:4px!important;font-size:13px!important}
+ #grid .divider #controles .cIco{display:none!important}#grid .divider #controles .cFin{border-color:#9a4d42!important;background:#4d211f!important;color:#ffc2b7!important}
+ #prompt{position:fixed!important;left:var(--phx-prompt-x)!important;top:var(--phx-prompt-y)!important;right:auto!important;bottom:auto!important;width:240px!important;max-width:240px!important;max-height:220px!important;transform:scale(var(--phx-prompt-scale))!important;transform-origin:0 0!important;overflow:auto!important}
+}
+`;
+ const boot=`<script>(()=>{const sync=()=>{if(innerWidth<=900)return;const s=Math.min(innerWidth/1920,innerHeight/1080),r=document.documentElement.style,set=(k,v)=>r.setProperty(k,v);set("--phx-board-x",480*s+"px");set("--phx-board-y",89*s+"px");set("--phx-board-scale",.92*s);set("--phx-side-x",75*s+"px");set("--phx-side-y",89*s+"px");set("--phx-side-scale",1.05*s);set("--phx-prompt-x",1675*s+"px");set("--phx-prompt-y",850*s+"px");set("--phx-prompt-scale",.93*s);set("--phx-actions-x",1409*s+"px");set("--phx-actions-y",521*s+"px");set("--phx-actions-scale",1.2*s);set("--phx-banner-x",1067.42*s+"px");set("--phx-banner-y",465*s+"px");set("--phx-topbar-h",80*s+"px");};const dock=()=>{const d=document.querySelector("#grid .divider"),p=document.getElementById("phases"),c=document.getElementById("controles");if(d&&p&&p.parentElement!==d)d.appendChild(p);if(d&&c&&c.parentElement!==d)d.appendChild(c);};sync();dock();requestAnimationFrame(dock);addEventListener("resize",sync);new MutationObserver(dock).observe(document.body,{childList:true,subtree:true});})();<\/script>`;
+ return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
+}
 function patch(source,rows,extras,dictionary,translateSource){
  let h=source;
  const painful=rows.find(x=>x.slot===30);if(painful)painful.desc="①：發動這張卡的玩家從自己的牌組選 5 張不同的卡給對手確認；對手從中選 1 張。被選的卡加入發動者手牌，其餘 4 張送去發動者的休假區。";
@@ -526,9 +563,9 @@ function patch(source,rows,extras,dictionary,translateSource){
  replace('</head>','<style>body{background-color:#100b1d;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}#menu{background:radial-gradient(ellipse at 50% 38%,#33234f,#100b1d 65%,#080710)}#menu .mcaja{background:linear-gradient(150deg,#271b3c,#100b1c);border-color:#bc9b61;box-shadow:0 0 70px #8c64c02b,0 20px 70px #0009}#menu h1{font-size:clamp(22px,4.8vw,39px);letter-spacing:.15em;color:#ead5a6}#menu .msub{color:#c2b0dc;letter-spacing:.12em}.phx-notice{font-size:13px;line-height:1.85;color:#c6b4dc;text-align:center;margin:12px 0 20px}#menu [hidden],#btnUnstick[hidden]{display:none!important}#menu .mbig{border-radius:5px}#menu .mcaja{max-width:94vw}#menu #mAvatares,#menu label:has(+ #mAvatares){display:none}</style></head>');
  if(deck.length!==40||new Set(deck).size!==40)throw Error("invalid deck");
  replace('<button class="mbig sec" id="irOpciones">對戰設定</button>','<button class="mbig sec" id="irOpciones">對戰設定</button><p style="font-size:10px;text-align:center;opacity:.65;margin-top:18px">V0.6.0 · <a style="color:inherit" href="https://github.com/Phoenixes-Marketing/phoenixes-duel/tree/experiment/goat-web-v0.1" target="_blank" rel="noopener">原始碼與授權</a></p>');
- return {html:phxDuelUI14(phxDuelUI13(phxDuelUI12(phxDuelUI11(phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h))))))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
+ return {html:phxDuelUI15(phxDuelUI14(phxDuelUI13(phxDuelUI12(phxDuelUI11(phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h)))))))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
 }
-document.querySelector("main small").textContent="INTERNAL EDITION · V0.6.4";document.querySelector("main .foot").firstChild.textContent="V0.6.4 · ";
+document.querySelector("main small").textContent="INTERNAL EDITION · V0.6.5";document.querySelector("main .foot").firstChild.textContent="V0.6.5 · ";
 const status=document.getElementById("status"),load=document.getElementById("load"),file=document.getElementById("file"),recovery=document.getElementById("recovery"),progress=document.getElementById("progress");
 let loading=false;
 function failed(e){status.textContent="載入失敗："+(e?.message||"請檢查網路連線")+"。請重新載入。";recovery.hidden=false;progress.hidden=true;load.disabled=false;loading=false;}

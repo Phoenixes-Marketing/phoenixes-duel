@@ -29,7 +29,7 @@ async function openHome(context, label) {
 
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
-  assert.match(await page.title(), /V0\.6\.4/);
+  assert.match(await page.title(), /V0\.6\.5/);
   assert.equal(engineRequests.filter((url) => /engine\/chunks/.test(url)).length, 27);
   assert.equal(engineRequests.filter((url) => /goat-simulador|cdn\.jsdelivr/.test(url)).length, 0, "不應改走外部引擎備援");
   assert.equal(problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
@@ -158,7 +158,7 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     await desktopRun.page.locator("#choice").waitFor({ state: "visible" });
     let actions = desktopRun.page.locator("#choice button");
     assert.equal((await actions.allTextContents()).some((text) => /取消/.test(text)), false, "卡牌操作選單不應保留取消列");
-    await desktopRun.page.locator("#stage").click({ position: { x: 8, y: 8 } });
+    await desktopRun.page.locator("#stage").click({ position: { x: 5, y: 100 } });
     await desktopRun.page.locator("#choice").waitFor({ state: "hidden" });
     await firstPlayable.click();
     await desktopRun.page.locator("#choice").waitFor({ state: "visible" });
@@ -171,7 +171,7 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
 
     let places = desktopRun.page.locator("#grid .slot.phx-place-target");
     if (await places.count()) {
-      await desktopRun.page.locator("#stage").click({ position: { x: 8, y: 8 } });
+      await desktopRun.page.locator("#stage").click({ position: { x: 5, y: 100 } });
       await desktopRun.page.waitForFunction(() => !document.querySelector("#grid .slot.phx-place-target"));
       assert.equal(await desktopRun.page.locator("#phx-decision").count(), 0, "點空白處後仍留在未送出的放置動作");
 
@@ -204,7 +204,7 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     if (await prompt.isVisible()) {
       const rect = await prompt.evaluate((element) => element.getBoundingClientRect().toJSON());
       assert.ok(rect.left >= 0 && rect.right <= 1280 && rect.top >= 0 && rect.bottom <= 720, "操作提示超出桌面視窗");
-      assert.ok(Math.abs(rect.left + rect.width / 2 - 640) < 24 && rect.bottom >= 680, `系統提示未固定在畫面中下方：${JSON.stringify(rect)}`);
+      assert.ok(rect.right >= 1240 && rect.bottom >= 650, `系統提示未依使用者配置放在右下區域：${JSON.stringify(rect)}`);
       const closePrompt = prompt.locator(".phx-prompt-close");
       if (await closePrompt.count()) {
         await closePrompt.click();
@@ -231,6 +231,9 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     await controls.waitFor({ state: "visible", timeout: 10_000 });
     const controlRect = await controls.evaluate((element) => element.getBoundingClientRect().toJSON());
     assert.ok(controlRect.left >= 0 && controlRect.right <= 1280 && controlRect.top >= 0 && controlRect.bottom <= 720, "階段控制超出桌面視窗");
+    const phaseRect = await desktopRun.page.locator("#phases").evaluate((element) => element.getBoundingClientRect().toJSON());
+    assert.equal(await controls.evaluate((element) => getComputedStyle(element).flexDirection), "row", "下一階段與結束回合不是水平排列");
+    assert.ok(Math.abs((phaseRect.top + phaseRect.height / 2) - (controlRect.top + controlRect.height / 2)) <= 1, "階段展示與階段操作的中心線沒有水平對齊");
     if (await desktopRun.page.locator("#btnFase").isVisible()) {
       const phaseBefore = await desktopRun.page.locator("#phases .ph.on").allTextContents();
       const nextBefore = await desktopRun.page.locator("#btnFaseTxt").innerText();
