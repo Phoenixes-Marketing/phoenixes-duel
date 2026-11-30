@@ -81,3 +81,12 @@
 
 ## 8. 下一個 session 的起點
 先讀本檔與 README，再讀正式 guide/card assets。reference 分支原樣備份已完成；在 P0 gate 完成後才進入 P1。先用最小瀏覽器 PoC 驗證引擎/規則，不先製作大量 UI。若連線或授權不可行，記錄阻礙並回到候選方案選擇。不得擅自 Git push、部署或改正式網站；使用者對本次紀錄與同事版本備份已授權，其他後續外部操作依當前指示取得確認。
+
+## 9. 2026-11-30｜OCGCore 直接套用實驗 V0.1
+- 已建立 [experiment/goat-web-v0.1](https://github.com/Phoenixes-Marketing/phoenixes-duel/tree/experiment/goat-web-v0.1)，commit faf7b914912f4f881393f0693554f7eb20a792bc。與 main、同事 reference 分支及 Phoenixes Cards 完全分離。
+- 來源固定為 Goat commit 12c0f5ec3a5a4049d5c8d9f0c21fbf31df803f35，HTML blob 603e99f5cd016fd91ba2e73321d31405c1ed2b10。實際取得完整 4,755,925 字元 HTML，解析其卡資料、名稱、Lua 腳本及現成 WASM。
+- 40 張對照資料中 34 張有直接候選且已核對資料及 Lua 存在；6 張（#4、#11、#23、#24、#25、#30）缺候選，未以其他卡冒充。4 張使用實驗 ID 拷貝原型腳本以區分卡面，同名與 AI 行為待測。
+- 已實際執行資料轉換產出 4,630,993 字元 HTML；完整大檔寫入 GitHub 遇 HTTP/2 body error，改成小型 index.html 啟動器，在使用者瀏覽器載入固定原始 HTML、進行本機轉換，可儲存生成 HTML。原始引擎未重新編譯。同事的引擎沒有使用。
+- 已建立卡牌資料對照 card-map.json、LICENSE、README；原有 41 張 WebP 素材保留，牌組為雙方 34 張，單人 AI；尚未整合線上開房。部分 UI 仍英文，未確認完整 04 歷史裁定。未執行實際瀏覽器、手機或整局測試，未部署。
+- 試用方式：下載 [分支 ZIP](https://github.com/Phoenixes-Marketing/phoenixes-duel/archive/refs/heads/experiment/goat-web-v0.1.zip)，解壓縮全部檔案，開 index.html 載入規則引擎，進入遊戲。若網路擋下載，使用啟動器內的指定原始檔備援。此版不應合併 main。
+- 下一步：實際桌面/手機測試、補缺 6 張資料與腳本、對照正本、驗證 4 個試驗 ID、04 裁定，之後才接多人連線。保留 AGPL 授權聲明，發布前確認相應原始碼與公司素材授權。
