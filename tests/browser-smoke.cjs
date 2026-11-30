@@ -1,0 +1,150 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const baseURL = process.env.PHX_URL || "http://127.0.0.1:4174/";
+const root = path.resolve(__dirname, "..");
+const artifacts = path.join(root, "artifacts");
+const browserPath = [
+  process.env.PHX_BROWSER,
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+].find((candidate) => candidate && fs.existsSync(candidate));
+fs.mkdirSync(artifacts, { recursive: true });
+
+async function openHome(context, label) {
+  const page = await context.newPage();
+  const engineRequests = [];
+  const problems = [];
+  page.on("request", (request) => {
+    const url = request.url();
+    if (/engine\/chunks|goat-simulador|cdn\.jsdelivr/.test(url)) engineRequests.push(url);
+  });
+  page.on("console", (message) => {
+    if (["error", "warning"].includes(message.type())) problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+
+  await page.goto(baseURL, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
+  assert.match(await page.title(), /V0\.6\.0/);
+  assert.equal(engineRequests.filter((url) => /engine\/chunks/.test(url)).length, 27);
+  assert.equal(engineRequests.filter((url) => /goat-simulador|cdn\.jsdelivr/.test(url)).length, 0, "不應改走外部引擎備援");
+  assert.equal(problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(overflow <= 1, `${label} 首頁發生 ${overflow}px 橫向溢出`);
+  await page.screenshot({ path: path.join(artifacts, `${label}-home.png`) });
+  return { page, problems };
+}
+
+async function startDuel(page, { waitForPlayable = true } = {}) {
+  await page.getByRole("button", { name: "開始單人對戰", exact: true }).click();
+  const novice = page.getByRole("button", { name: "新手", exact: true });
+  if (await novice.isVisible()) await novice.click();
+  await page.getByRole("button", { name: "開始決鬥", exact: true }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll("#cardLayer .card")].some((card) => {
+    const rect = card.getBoundingClientRect();
+    return rect.width > 1 && rect.height > 1 && getComputedStyle(card).display !== "none";
+  }), null, { timeout: 30_000 });
+  if (waitForPlayable) {
+    await page.waitForFunction(() => document.querySelector("#cardLayer .card.playable, #cardLayer .card.usable"), null, { timeout: 60_000 });
+  }
+}
+
+(async () => {
+  assert.ok(browserPath, "找不到可用的 Edge 或 Chrome");
+  const browser = await chromium.launch({ headless: true, executablePath: browserPath });
+  try {
+    const desktop = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const desktopRun = await openHome(desktop, "desktop");
+    await startDuel(desktopRun.page);
+
+    const fixedLayers = await desktopRun.page.evaluate(() => ({
+      phases: document.getElementById("phases")?.parentElement === document.body,
+      prompt: document.getElementById("prompt")?.parentElement === document.body,
+      controls: document.getElementById("controles")?.parentElement === document.body,
+    }));
+    assert.deepEqual(fixedLayers, { phases: true, prompt: true, controls: true });
+    const desktopGrid = await desktopRun.page.locator("#grid").evaluate((element) => element.getBoundingClientRect().toJSON());
+    assert.ok(desktopGrid.width >= 1280 * 0.6 && desktopGrid.height >= 720 * 0.5, `桌機牌桌佔比過小，頁面空白過多：${JSON.stringify(desktopGrid)}`);
+    assert.equal(await desktopRun.page.locator('#grid .slot[data-zone="field"], #grid .slot[data-zone="extra"]').count(), 0, "場地區與額外牌組區仍然佔位");
+
+    await desktopRun.page.locator("#cardLayer .card.playable, #cardLayer .card.usable").first().click();
+    await desktopRun.page.locator("#choice").waitFor({ state: "visible" });
+    const actions = desktopRun.page.locator("#choice button");
+    const actionTexts = await actions.allTextContents();
+    const preferred = ["蓋放", "裏側守備表示", "通常出勤", "特殊出勤", "發動"];
+    const chosen = preferred.find((name) => actionTexts.some((text) => text.includes(name)));
+    assert.ok(chosen, `沒有可執行的卡牌操作：${actionTexts.join(" / ")}`);
+    await actions.filter({ hasText: chosen }).first().click();
+
+    const prompt = desktopRun.page.locator("#prompt");
+    await prompt.waitFor({ state: "visible", timeout: 5_000 }).catch(() => {});
+    if (await prompt.isVisible()) {
+      const rect = await prompt.evaluate((element) => element.getBoundingClientRect().toJSON());
+      assert.ok(rect.left >= 0 && rect.right <= 1280 && rect.top >= 0 && rect.bottom <= 720, "操作提示超出桌面視窗");
+      const options = prompt.locator("button");
+      if (await options.count()) await options.nth(Math.floor((await options.count()) / 2)).click();
+    }
+    await desktopRun.page.waitForTimeout(1_500);
+    const ownSet = desktopRun.page.locator("#cardLayer .card.mine.facedown:not(.enMonton):not(.in-hand)");
+    if (/蓋放|裏側守備表示/.test(chosen)) {
+      await ownSet.first().waitFor({ state: "visible", timeout: 10_000 });
+      assert.match(await ownSet.first().evaluate((element) => getComputedStyle(element.querySelector(".face.back")).animationName), /phxOwnSetBreath/);
+    }
+    const controls = desktopRun.page.locator("#controles");
+    await controls.waitFor({ state: "visible", timeout: 10_000 });
+    const controlRect = await controls.evaluate((element) => element.getBoundingClientRect().toJSON());
+    assert.ok(controlRect.left >= 0 && controlRect.right <= 1280 && controlRect.top >= 0 && controlRect.bottom <= 720, "階段控制超出桌面視窗");
+    if (await desktopRun.page.locator("#btnFase").isVisible()) {
+      const phaseBefore = await desktopRun.page.locator("#phases .ph.on").allTextContents();
+      const nextBefore = await desktopRun.page.locator("#btnFaseTxt").innerText();
+      await desktopRun.page.locator("#btnFase").click();
+      await desktopRun.page.waitForFunction(({ phase, next }) => {
+        const current = [...document.querySelectorAll("#phases .ph.on")].map((element) => element.textContent);
+        return JSON.stringify(current) !== JSON.stringify(phase) || document.getElementById("btnFaseTxt")?.innerText !== next;
+      }, { phase: phaseBefore, next: nextBefore }, { timeout: 20_000 });
+    }
+    await desktopRun.page.screenshot({ path: path.join(artifacts, "desktop-duel.png") });
+    assert.equal(desktopRun.problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
+    await desktop.close();
+
+    const mobile = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+    const mobileRun = await openHome(mobile, "mobile-landscape");
+    await startDuel(mobileRun.page, { waitForPlayable: false });
+    const mobileLayout = await mobileRun.page.evaluate(() => {
+      const grid = document.getElementById("grid").getBoundingClientRect();
+      const hand = [...document.querySelectorAll("#cardLayer .card.in-hand.mine")].filter((card) => {
+        const rect = card.getBoundingClientRect();
+        return rect.width > 1 && rect.height > 1;
+      }).map((card) => card.getBoundingClientRect());
+      const visibleRatio = hand.length ? Math.min(...hand.map((rect) => Math.max(0, Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top)) / rect.height)) : 0;
+      return { grid: grid.toJSON(), visibleRatio };
+    });
+    assert.ok(mobileLayout.grid.width >= 844 * 0.55 && mobileLayout.grid.height >= 390 * 0.5, "手機牌桌佔比過小，頁面空白過多");
+    assert.ok(mobileLayout.visibleRatio >= 0.7, `手機手牌可見比例不足：${mobileLayout.visibleRatio}`);
+    await mobileRun.page.locator("#cardLayer .card.in-hand.mine").first().click();
+    await mobileRun.page.waitForFunction(() => document.body.classList.contains("phx-detail-open"));
+    await mobileRun.page.waitForTimeout(250);
+    const sideRect = await mobileRun.page.locator("#side").evaluate((element) => element.getBoundingClientRect().toJSON());
+    assert.ok(sideRect.left >= 0 && sideRect.right <= 844 && sideRect.top >= 0 && sideRect.bottom <= 390, `手機卡牌資訊面板超出視窗：${JSON.stringify(sideRect)}`);
+    await mobileRun.page.screenshot({ path: path.join(artifacts, "mobile-landscape-duel.png") });
+    await mobileRun.page.locator("#phxDetailClose").click();
+    assert.equal(await mobileRun.page.evaluate(() => document.body.classList.contains("phx-detail-open")), false);
+    const mobileOverflow = await mobileRun.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(mobileOverflow <= 1, `手機對局發生 ${mobileOverflow}px 橫向溢出`);
+    assert.equal(mobileRun.problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
+    await mobile.close();
+
+    console.log("OK: 桌機與手機橫向已載入同站引擎並進入實際對局");
+    console.log(`Screenshots: ${artifacts}`);
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
