@@ -1,0 +1,53 @@
+/* Phoenixes Duel | independent playable prototype v0.1 */
+:root{--gold:#d8b875;--gold2:#f5e7c5;--gold3:#8e6f3e;--pur:#7351bb;--pur2:#c0abd9;--ink:#0b0813;--goldg:linear-gradient(180deg,#fff3ce,#d9b975 52%,#a58146 80%,#e4cf9e)}
+#bg{background:radial-gradient(ellipse 46% 58% at 26% 48%,#342052 0%,transparent 75%),radial-gradient(ellipse 42% 38% at 83% 30%,#21193c 0%,transparent 85%),linear-gradient(145deg,#0c0918,#100b21 52%,#080710)}
+#bg::before{opacity:.34;animation-duration:82s}
+#bg i{border-color:#ba9c5a22;box-shadow:none}
+#lobby{gap:clamp(16px,3.2vh,32px);padding:clamp(18px,4vw,56px);justify-content:safe center;min-height:0}
+.crest{position:relative;max-width:720px;padding:16px 0}
+.crest h1{font-size:clamp(48px,8vw,92px);letter-spacing:.12em;line-height:1.22;margin:12px 0}
+.crest h1 span{filter:drop-shadow(0 0 24px #af87ee66)}
+.orn{font-size:10px;letter-spacing:.34em;color:#bca479}
+.sub{font-size:clamp(12px,2.3vw,19px);color:#c8b6e1;letter-spacing:.4em}
+.rule{margin:20px auto 16px}
+.tag{font-size:14px;letter-spacing:.14em;line-height:1.7}
+.panel{width:min(420px,92vw);padding:24px;gap:13px;border-radius:8px;background:linear-gradient(155deg,#1e162dF5,#100d1bFA);border:1px solid #ac925d99;box-shadow:0 14px 64px #0008,0 0 28px #62479930}
+.panel::before,.panel::after{border-color:#c8ac73;border-width:1px;border-radius:0}
+.menu-kicker{color:#b69bd6;font-size:10px;letter-spacing:.26em;margin-bottom:0;text-align:left}
+#menuMain .btn.big{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal;text-align:left;min-height:66px;padding:13px 18px}
+#menuMain .btn.big small{font-size:10px;letter-spacing:.22em;font-weight:500;opacity:.7}
+#menuMain #bAI{background:linear-gradient(135deg,#dcc18b,#b58f50);border-color:#f4db9f;color:#21170c}
+#menuMain #bHost{background:linear-gradient(135deg,#34234b,#1c152c);color:#f4e7c7;border-color:#bba474}
+.btn{border-radius:5px;border-color:#bba474;letter-spacing:.08em;box-shadow:0 3px 12px #0004;min-height:40px}
+.btn.ghost{background:linear-gradient(145deg,#21192e,#17101e);color:#e5d5b1;border-color:#a88f5f88}
+.btn:focus-visible,.rbtn:focus-visible,#phaseBtn:focus-visible,input:focus-visible{outline:2px solid #fff1c5;outline-offset:3px}
+.joinrow input{letter-spacing:.22em;min-height:44px}
+#menuMain .joinrow .btn{min-width:90px}
+.utility-row{display:flex;gap:8px}.utility-row .btn{flex:1;font-size:12px;padding:8px 6px}
+.preview-note{margin:0;font-size:11px;line-height:1.6;color:#b5a5c6;letter-spacing:.02em}
+.foot{line-height:1.65;text-align:center;color:#b1a0c3}
+#buildMark{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:12px;z-index:2;font:10px system-ui;color:#b4a1cc;letter-spacing:.09em;pointer-events:none}
+#game.on~#buildMark{display:none}
+#plane{background:radial-gradient(ellipse at center,#41335b44,transparent 70%),linear-gradient(165deg,#241831,#130e20);box-shadow:0 0 0 1px #0b0813,0 0 0 3px #bfa66a99,0 0 0 5px #171023,0 20px 65px #000c,0 0 55px #6d4a9b44}
+.zone::before{background:linear-gradient(155deg,#c3a66b99,#59463888 48%,#c3a66b99)}
+.zone::after{background:radial-gradient(ellipse,#45335a88,#1a1327ee 72%)}
+.zone.sz::after{background:radial-gradient(ellipse,#2a525255,#171326ee 72%)}
+.side-opp .zone::before{background:linear-gradient(155deg,#ad94c588,#51405f88,#ad94c588)}
+#inspect,.modalin,.sheetin{background:linear-gradient(145deg,#20182ff5,#100c1dfb);border-color:#b39b6588;box-shadow:0 12px 44px #0009}
+#phaseBtn{background:radial-gradient(circle at 50% 35%,#5c447a,#20152d 75%);box-shadow:0 0 0 2px #0b0813,0 0 0 4px #c6ab70,0 6px 22px #0009}
+#phaseBtn.ready{box-shadow:0 0 0 2px #0b0813,0 0 0 4px #e6c789,0 0 24px #d7b67599}
+#phaseBtn.opp{background:radial-gradient(circle at 50% 35%,#81405c,#281525 75%)}
+.rbtn{background:radial-gradient(circle at 50% 35%,#51406d,#20162c 75%);border:1px solid #d0b47a}
+.card{background-size:contain;background-color:#120c20}
+.hand .card{background-size:contain}
+.showwrap .sc{background-size:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+@media (min-width:1000px) and (min-height:550px){
+#lobby{display:none}#lobby.on{display:grid;grid-template-columns:minmax(340px,600px) minmax(320px,420px);grid-template-rows:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:clamp(36px,7vw,112px);row-gap:24px}
+#lobby .foot{grid-column:1/-1}
+}
+@media(max-height:520px) and (orientation:landscape){
+#lobby{display:none}#lobby.on{display:grid;grid-template-columns:minmax(200px,1fr) minmax(250px,1fr);align-items:center;align-content:start;column-gap:16px;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+.crest h1{font-size:clamp(32px,6vw,52px)}.crest{padding:5px}.panel{width:100%;padding:12px;gap:7px}#menuMain .btn.big{min-height:44px;padding:6px 12px;font-size:14px}.utility-row .btn{min-height:36px}.foot{grid-column:1/-1}.tag{font-size:11px}.preview-note{font-size:10px}
+}
+@media(max-width:600px) and (orientation:portrait){#lobby{padding:18px 14px;gap:14px}.crest{padding:0}.crest h1{font-size:clamp(38px,10vw,64px);margin:8px 0}.panel{padding:16px;gap:10px}.tag{font-size:12px}.rule{margin:12px auto}.foot{font-size:10px}#buildMark{display:none}}
+@media (prefers-reduced-motion:reduce){#bg::before,#bg i,.zone.can .card,.hand .card.can::before,#phaseBtn .ring{animation:none}}
