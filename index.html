@@ -156,8 +156,155 @@ body:not(.phx-my-turn) #controles{display:none!important}
  const boot=`<script>(()=>{const move=()=>{for(const id of ["phases","prompt","controles"]){const el=document.getElementById(id);if(el)document.body.appendChild(el);}const side=document.getElementById("side");if(side&&!document.getElementById("phxDetailClose")){const close=document.createElement("button");close.id="phxDetailClose";close.type="button";close.textContent="關閉卡牌資訊";close.onclick=()=>document.body.classList.remove("phx-detail-open");side.prepend(close);}};move();requestAnimationFrame(move);document.addEventListener("click",e=>{if(e.target.closest(".card,.zvcard"))document.body.classList.add("phx-detail-open");},true);})();<\/script>`;
  return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
 }
+function phxDuelUI11(h){
+ const replace=(a,b)=>{if(h.split(a).length!==2)throw Error('PHX V0.6.1 anchor mismatch: '+a.slice(0,80));h=h.replace(a,()=>b);};
+ replace('function phxOpponent(message){return new Promise(resolve=>{document.querySelector(".phx-dialog")?.remove();const d=document.createElement("div");d.className="phx-dialog";d.textContent="對手｜"+message;document.body.append(d);let done=false;const finish=()=>{if(done)return;done=true;d.remove();resolve();};d.onclick=finish;setTimeout(finish,900);});}',
+  'function phxOpponent(message){return new Promise(resolve=>{document.querySelector(".phx-dialog")?.remove();const d=document.createElement("div");d.className="phx-dialog";d.textContent="對手｜"+message;document.body.append(d);let done=false;const finish=()=>{if(done)return;done=true;d.classList.add("is-leaving");setTimeout(()=>{d.remove();resolve();},260);};d.onclick=finish;const hold=Math.max(1800,Math.min(3400,1200+String(message).length*55));setTimeout(finish,hold);});}');
+ replace('  for(const c of cards){\n    const d=document.createElement("div");\n    d.className="zvcard"+(onPick?" pickable":"")+(c.selected?" phx-picked":"");',
+  '  for(const [phxIndex,c] of cards.entries()){\n    const d=document.createElement("div");\n    d.className="zvcard"+(onPick?" pickable":"")+(c.selected?" phx-picked":"");\n    d.dataset.phxIndex=c._i??phxIndex;d.dataset.code=c.code;');
+ replace('    d.addEventListener("click",()=>{\n      if(dragging) return;\n      const loc = zone==="m" ? L.MZONE : zone==="st" ? L.SZONE : L.FZONE;',
+  '    d.addEventListener("click",()=>{\n      if(dragging) return;\n      if(globalThis.__phxPlaceClick?.(d)) return;\n      const loc = zone==="m" ? L.MZONE : zone==="st" ? L.SZONE : L.FZONE;');
+ replace('  m.innerHTML=`<div class="ctitle">${T(title)}</div>`;\n  for(const o of options){\n    const b=document.createElement("button");',
+  '  m.innerHTML=`<div class="ctitle">${T(title)}</div>`;\n  for(const o of options.filter(o=>!["Cancelar","取消"].includes(o.label))){\n    const b=document.createElement("button");');
+ replace('let preferredPlace = null;  // zona donde soltó el jugador',`let preferredPlace = null;  // zona donde soltó el jugador
+let phxIntentSourceUid=null;
+function phxSetIntentSource(uid){phxIntentSourceUid=uid??null;}
+function phxClearDecision(keepSource=true){
+  document.getElementById("phx-decision")?.remove();
+  document.getElementById("phx-intent-arrow")?.remove();
+  document.querySelectorAll(".phx-place-picked").forEach(el=>el.classList.remove("phx-place-picked"));
+  if(!keepSource)phxIntentSourceUid=null;
+}
+function phxResetIntent(){
+  phxClearDecision(false); globalThis.__phxPlaceClick=null;
+  document.querySelectorAll(".phx-place-target").forEach(el=>el.classList.remove("phx-place-target"));
+  document.body.classList.remove("phx-selecting");
+}
+function phxArrowTo(target,label=""){
+  document.getElementById("phx-intent-arrow")?.remove();
+  const source=phxIntentSourceUid&&document.querySelector('.card[data-uid="'+phxIntentSourceUid+'"]');
+  if(!source||!target)return;
+  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+  const x1=a.left+a.width/2,y1=a.top+a.height/2,x2=b.left+b.width/2,y2=b.top+b.height/2;
+  const dx=x2-x1,dy=y2-y1,line=document.createElement("div");
+  line.id="phx-intent-arrow";line.style.left=x1+"px";line.style.top=y1+"px";
+  line.style.width=Math.max(24,Math.hypot(dx,dy)-10)+"px";line.style.transform="rotate("+Math.atan2(dy,dx)+"rad)";
+  if(label)line.dataset.label=label;document.body.append(line);
+}
+function phxDecision(target,label,onConfirm,onCancel){
+  phxClearDecision(true);phxArrowTo(target,label);
+  const box=document.createElement("div");box.id="phx-decision";
+  box.innerHTML='<span class="phx-decision-label"></span><button class="phx-ok" aria-label="確認" title="確認">✓</button><button class="phx-no" aria-label="取消" title="取消">×</button>';
+  box.querySelector("span").textContent=label;
+  const r=target?.getBoundingClientRect?.(),vw=innerWidth,vh=innerHeight;
+  document.body.append(box);const w=box.offsetWidth,h=box.offsetHeight;
+  let x=r?Math.min(vw-w-8,r.right+10):(vw-w)/2,y=r?Math.max(8,Math.min(vh-h-8,r.top+r.height/2-h/2)):vh-h-18;
+  if(r&&x<r.right&&r.left>w+10)x=r.left-w-10;
+  box.style.left=Math.max(8,x)+"px";box.style.top=Math.max(8,y)+"px";
+  box.querySelector(".phx-ok").onclick=e=>{e.stopPropagation();phxClearDecision(true);onConfirm?.();};
+  box.querySelector(".phx-no").onclick=e=>{e.stopPropagation();phxClearDecision(true);onCancel?.();};
+}
+function phxBeginPlace(places,onConfirm){
+  phxClearDecision(true);
+  const zoneOf=loc=>loc===4?"m":loc===8?"st":null;
+  const find=(d)=>places.find(p=>String(p.player)===d.dataset.owner&&zoneOf(p.location)===d.dataset.zone&&String(p.sequence)===d.dataset.slot);
+  for(const p of places){const z=zoneOf(p.location);document.querySelector('.slot[data-owner="'+p.player+'"][data-zone="'+z+'"][data-slot="'+p.sequence+'"]')?.classList.add("phx-place-target");}
+  globalThis.__phxPlaceClick=d=>{const p=find(d);if(!p)return false;
+    document.querySelectorAll(".phx-place-picked").forEach(el=>el.classList.remove("phx-place-picked"));d.classList.add("phx-place-picked");
+    phxDecision(d,(d.dataset.zone==="m"?"出勤到工作區 ":"蓋放到魔陷區 ")+(Number(d.dataset.slot)+1),()=>{globalThis.__phxPlaceClick=null;onConfirm(p);},()=>{d.classList.remove("phx-place-picked");});return true;};
+}
+globalThis.__phxDismissChoice=()=>{document.getElementById("choice")?.style.setProperty("display","none");phxResetIntent();};`);
+ replace('function armIdle(m){\n  idle=m; battle=null;',
+  'function armIdle(m){\n  phxResetIntent(); idle=m; battle=null;');
+ replace('    onDrop: (card, zone, slotIdx, x, y) => {\n      const d=DB.get(card.code)',
+  '    onDrop: (card, zone, slotIdx, x, y) => {\n      phxSetIntentSource(card.uid);\n      const d=DB.get(card.code)');
+ replace('    onClick: card => {\n      // clic en carta propia ya en el campo: activar o cambiar posición',
+  '    onClick: card => {\n      phxSetIntentSource(card.uid);\n      // clic en carta propia ya en el campo: activar o cambiar posición');
+ replace('    onClick: card => {\n      const i=attackers.get(card.uid);\n      if(i===undefined) return;',
+  '    onClick: card => {\n      const i=attackers.get(card.uid);\n      if(i===undefined) return;\n      phxSetIntentSource(card.uid);');
+ replace('const direct=!(duel.zones[1-ME]?.[4]??[]).some(Boolean);if(direct){const rect=document.querySelector(\'.card[data-uid="\'+card.uid+\'"]\')?.getBoundingClientRect();return V.choiceMenu(rect?.left??300,rect?.top??300,nm(card.code),[{label:"直接攻擊玩家",icon:"⚔",primary:true,run:()=>send({type:R.SELECT_BATTLECMD,action:BA.SELECT_BATTLE,index:i})},{label:"取消",run:()=>{}}]);}send({type:R.SELECT_BATTLECMD,action:BA.SELECT_BATTLE,index:i}, "Atacar con "+nm(card.code));',
+  'const direct=!(duel.zones[1-ME]?.[4]??[]).some(Boolean);if(direct){const target=document.getElementById("lpOpp")||document.getElementById("topbar");return phxDecision(target,"直接攻擊",()=>{phxResetIntent();send({type:R.SELECT_BATTLECMD,action:BA.SELECT_BATTLE,index:i})},()=>{});}send({type:R.SELECT_BATTLECMD,action:BA.SELECT_BATTLE,index:i}, "Atacar con "+nm(card.code));');
+ replace('  const send=(r,et)=>{ hidePanel(); V.markTargets(new Set()); V.setHandlers({});',
+  '  const send=(r,et)=>{ phxResetIntent(); hidePanel(); V.markTargets(new Set()); V.setHandlers({});');
+ replace('function momentoPregunta(m){',`function phxEffectChoice(raw,fallbackCode,index=0){
+  let code=fallbackCode??null,opt=index;
+  try{const b=BigInt(raw??0);if(b>1048575n){code=Number(b>>20n);opt=Number(b&1048575n);}}catch(e){}
+  const full=code&&NAMES[code]?.desc||"";
+  const lines=full.split("\\n").map(s=>s.trim()).filter(Boolean),bullets=lines.filter(s=>s.startsWith("●"));
+  const numbered=lines.filter(s=>/^[①②③④⑤⑥⑦⑧⑨]/.test(s));
+  const text=(bullets.length?bullets[opt]:numbered[opt])||full||("效果 "+(index+1));
+  return {code,full,text,label:"效果 "+(index+1)+"｜"+text};
+}
+function momentoPregunta(m){`);
+ replace('    case T.SELECT_CHAIN: {\n      const opts=(m.selects||[]).map((c,i)=>({label:`Encadenar ${nm(c.code)}`,primary:true,\n        run:()=>send({type:R.SELECT_CHAIN,index:i})}));',
+  '    case T.SELECT_CHAIN: {\n      const opts=(m.selects||[]).map((c,i)=>{const e=phxEffectChoice(c.description,c.code,i);return {label:`${nm(c.code)}｜${e.text}`,primary:true,run:()=>send({type:R.SELECT_CHAIN,index:i})};});');
+ replace('    case T.SELECT_EFFECTYN:\n      return panel(conMomento(`¿Activar el efecto de ${nm(m.code)}?`, m),[\n        {label:"Sí",primary:true,run:()=>send({type:R.SELECT_EFFECTYN,yes:true})},\n        {label:"No",run:()=>send({type:R.SELECT_EFFECTYN,yes:false})}]);',
+  '    case T.SELECT_EFFECTYN:\n      return panel(conMomento(`是否發動「${nm(m.code)}」？`,m),[{label:"發動",primary:true,run:()=>send({type:R.SELECT_EFFECTYN,yes:true})},{label:"不發動",run:()=>send({type:R.SELECT_EFFECTYN,yes:false})}],NAMES[m.code]?.desc||"");');
+ replace('      return panel(conMomento(cod ? `¿Activar el efecto de ${nm(cod)}?` : "¿Confirmas?", m),[\n        {label:"Sí",primary:true,run:()=>send({type:R.SELECT_YESNO,yes:true})},\n        {label:"No",run:()=>send({type:R.SELECT_YESNO,yes:false})}]);',
+  '      return panel(conMomento(cod?`是否發動「${nm(cod)}」？`:"是否確認？",m),[{label:"確認",primary:true,run:()=>send({type:R.SELECT_YESNO,yes:true})},{label:"取消",run:()=>send({type:R.SELECT_YESNO,yes:false})}],cod?NAMES[cod]?.desc||"":"請確認這次操作");');
+ replace('    case T.SELECT_OPTION:\n      return panel("Elige una opción",(m.options||[]).map((o,i)=>\n        ({label:`Opción ${i+1}`,run:()=>send({type:R.SELECT_OPTION,index:i})})));',
+  '    case T.SELECT_OPTION: {\n      const choices=(m.options||[]).map((o,i)=>phxEffectChoice(o,null,i)),code=choices.find(x=>x.code)?.code;\n      return panel(code?`選擇「${nm(code)}」的效果`:"選擇要發動的效果",choices.map((e,i)=>({label:e.label,run:()=>send({type:R.SELECT_OPTION,index:i})})),"請依完整效果內容選擇，不需要記效果編號。");\n    }');
+ replace('const preferred=placeFromDrop(m); if(preferred)return send(preferred);\n      if(m.type!==T.SELECT_PLACE || m.count!==1)return send(decideAI(m,0));\n      const opts=[];const mask=m.field_mask>>>0;for(const [loc,offset,label,n] of [[OCG.OcgLocation.MZONE,0,"工作區",5],[OCG.OcgLocation.SZONE,8,"魔陷區",6]])for(let i=0;i<n;i++)if(!((mask>>>(offset+i))&1))opts.push({label:label+" "+(i+1),run:()=>send({type:R.SELECT_PLACE,places:[{player:m.player,location:loc,sequence:i}]})});\n      if(!opts.length)return send(decideAI(m,0));return panel("選擇放置位置",opts);',
+  'const preferred=placeFromDrop(m); if(preferred)return send(preferred);\n      if(m.type!==T.SELECT_PLACE || m.count!==1)return send(decideAI(m,0));\n      const places=[];const mask=m.field_mask>>>0;for(const [loc,offset,n] of [[OCG.OcgLocation.MZONE,0,5],[OCG.OcgLocation.SZONE,8,6]])for(let i=0;i<n;i++)if(!((mask>>>(offset+i))&1))places.push({player:m.player,location:loc,sequence:i});\n      if(!places.length)return send(decideAI(m,0));phxBeginPlace(places,p=>send({type:R.SELECT_PLACE,places:[p]}));return panel("選擇放置位置",[],"直接點選發光的場地格；旁邊的 ✓ 確認、× 重新選擇");');
+ replace('        y = mine ? grid.offsetHeight - CH*(0.16+0.16*sc) + arc',
+  '        y = mine ? grid.offsetHeight - CH*(0.12+0.14*sc) + arc');
+ const selectionStart='case T.SELECT_CARD: case T.SELECT_TRIBUTE: case T.SELECT_UNSELECT_CARD: {';
+ const selectionEnd='    case T.ANNOUNCE_CARD: {';
+ const si=h.lastIndexOf(selectionStart),se=h.indexOf(selectionEnd,si);
+ if(si<0||se<0)throw Error('PHX V0.6.1 selection block missing');
+ const selection=`case T.SELECT_CARD: case T.SELECT_TRIBUTE: case T.SELECT_UNSELECT_CARD: {
+      const list=m.type===T.SELECT_UNSELECT_CARD?(m.select_cards||[]):(m.selects||[]);
+      const min=m.type===T.SELECT_UNSELECT_CARD?1:Math.max(1,m.min??1),max=m.type===T.SELECT_UNSELECT_CARD?1:Math.max(min,m.max??min);
+      const rt=m.type===T.SELECT_TRIBUTE?R.SELECT_TRIBUTE:m.type===T.SELECT_UNSELECT_CARD?R.SELECT_UNSELECT_CARD:R.SELECT_CARD;
+      const chosen=[],uidOf=i=>duel.resolve(list[i],list[i].code)?.uid;
+      const hidden=[1,16,32,64],needsViewer=list.some(c=>hidden.includes(c.location));
+      const finish=()=>{if(m.type===T.SELECT_UNSELECT_CARD)return send({type:rt,index:chosen[0]??null});send({type:rt,indicies:[...chosen]});};
+      const cancel=()=>{if(m.can_cancel)return send({type:rt,...(m.type===T.SELECT_UNSELECT_CARD?{index:null}:{indicies:null})});chosen.splice(0);render();};
+      const sync=()=>{document.querySelectorAll("#zoneview .zvcard[data-phx-index]").forEach(el=>el.classList.toggle("phx-picked",chosen.includes(Number(el.dataset.phxIndex))));document.querySelectorAll("#cardLayer .card").forEach(el=>el.classList.toggle("phx-selected",chosen.some(i=>String(uidOf(i))===el.dataset.uid)));};
+      const targetFor=i=>document.querySelector('#zoneview .zvcard[data-phx-index="'+i+'"]')||document.querySelector('.card[data-uid="'+uidOf(i)+'"]');
+      const note=()=>{const allDeck=list.length&&list.every(c=>c.location===1);if(allDeck&&min===5&&max===5)return "請從自己的牌組選 5 張不同的卡給對手確認；之後由對手選 1 張加入你的手牌，其餘 4 張送去你的休假區。";if(allDeck&&list.length===5&&min===1&&max===1)return "請從對方公開的 5 張牌中選 1 張；這張會加入對方手牌，其餘 4 張送去對方休假區。";return needsViewer?"直接點選卡片；選好後按旁邊的 ✓ 確認，× 取消或重新選擇。":"直接點選場上發光的卡片；選好後按旁邊的 ✓ 確認。";};
+      const choose=i=>{const k=chosen.indexOf(i);if(k>=0)chosen.splice(k,1);else if(chosen.length<max)chosen.push(i);else V.toast("最多選擇 "+max+" 張");render();};
+      const syncViewer=()=>{const head=document.querySelector("#zoneview .zvhead span");if(head)head.textContent=(list.every(c=>c.location===1)?"牌組檢索":"卡片選擇")+"｜已選 "+chosen.length+" / "+max;sync();};
+      const openViewer=()=>{V.openZoneView("卡片選擇",list.map((c,i)=>({code:c.code,_i:i})),picked=>choose(picked._i));const head=document.querySelector("#zoneview .zvhead");if(head&&list.length>8&&!document.getElementById("phx-zone-search")){const input=document.createElement("input");input.id="phx-zone-search";input.type="search";input.placeholder="搜尋卡名";input.setAttribute("aria-label","搜尋卡名");input.oninput=()=>{const q=input.value.trim().toLowerCase();document.querySelectorAll("#zoneview .zvcard").forEach(el=>{const code=Number(el.dataset.code),name=(NAMES[code]?.name||"").toLowerCase();el.hidden=!!q&&!name.includes(q);});};head.append(input);}syncViewer();};
+      const render=()=>{panel(conMomento("選擇 "+(min===max?min:min+"–"+max)+" 張卡片",m),[],note());V.setHandlers({onClick:card=>{const i=list.findIndex((_,k)=>uidOf(k)===card.uid);if(i>=0)choose(i);}});V.markTargets(new Set(list.map((_,i)=>uidOf(i)).filter(Boolean)));syncViewer();phxClearDecision(true);if(chosen.length>=min){const i=chosen[chosen.length-1],target=targetFor(i)||document.getElementById("prompt");phxDecision(target,"已選 "+chosen.length+" 張",finish,cancel);}else if(m.type===T.SELECT_UNSELECT_CARD&&m.can_finish){phxDecision(document.getElementById("prompt"),"完成選擇",()=>send({type:rt,index:null}),cancel);}};
+      V.setZoneViewClose(null);document.body.classList.toggle("phx-selecting",needsViewer);render();if(needsViewer)openViewer();return;
+    }
+`;
+ h=h.slice(0,si)+selection+h.slice(se);
+ h=h.replaceAll('V0.6.0','V0.6.1');
+ const css=`
+@media(min-width:901px){:root{--colw:198px!important}#stage{padding-right:92px!important;padding-bottom:2px!important}}
+#prompt{left:50%!important;right:auto!important;top:auto!important;bottom:18px!important;transform:translateX(-50%)!important;width:min(680px,calc(100vw - 210px))!important;max-height:min(46dvh,430px)!important}
+#prompt .popts{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important}
+#prompt .popts .btn{white-space:normal!important;line-height:1.5!important;text-align:left!important}
+#prompt,.phx-dialog,#choice,#zoneview{font-size:14px!important;line-height:1.5!important}
+#prompt .ptitle,.ctitle,.zvhead,.phx-dialog{font-size:15px!important;font-weight:800!important;letter-spacing:.025em!important}
+#prompt .pnote{font-size:13px!important;line-height:1.6!important;color:#d5c7e4!important}
+.phx-dialog{opacity:1!important;transition:opacity .26s ease,transform .26s ease!important}.phx-dialog.is-leaving{opacity:0!important;transform:translate(-50%,-8px)!important}
+.phx-dialog{top:auto!important;bottom:18px!important}
+.slot.phx-place-target{border-color:#a9ddff!important;box-shadow:inset 0 0 24px #69c7ff55,0 0 18px #69c7ff66!important;cursor:pointer;animation:phxPlacePulse 1s ease-in-out infinite alternate}
+.slot.phx-place-target::before{content:"點選";position:absolute;inset:5px;display:grid;place-items:center;color:#dff5ff;font:bold 11px/1 system-ui;background:#7ccfff18;border:1px dashed #b7e8ff80;border-radius:4px;pointer-events:none}
+.slot.phx-place-picked{border-color:#ffe29a!important;box-shadow:inset 0 0 28px #e5b85d66,0 0 22px #e5b85d88!important}
+@keyframes phxPlacePulse{to{filter:brightness(1.2)}}
+#phx-decision{position:fixed;z-index:620;display:flex;align-items:center;gap:6px;padding:6px;border:1px solid #e1bd70aa;border-radius:8px;background:#101827f5;box-shadow:0 12px 36px #000c;backdrop-filter:blur(8px)}
+#phx-decision .phx-decision-label{max-width:145px;padding:0 6px;color:#f2dfb2;font-size:12px;font-weight:750;white-space:nowrap}
+#phx-decision button{width:42px;height:42px;border-radius:6px;border:1px solid #c9ab6c88;font:bold 23px/1 system-ui;cursor:pointer}
+#phx-decision .phx-ok{background:linear-gradient(145deg,#f4d47f,#a97526);color:#171108}#phx-decision .phx-no{background:#252c3d;color:#f1b4ae;border-color:#b86b68aa}
+#phx-intent-arrow{position:fixed;height:3px;z-index:600;pointer-events:none;transform-origin:0 50%;opacity:.68;background:linear-gradient(90deg,#ffe09a,#8edbff);filter:drop-shadow(0 0 5px #8edbff)}
+#phx-intent-arrow::after{content:"";position:absolute;right:-2px;top:-6px;border-left:13px solid #9ee2ff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#phx-intent-arrow::before{content:attr(data-label);position:absolute;left:50%;top:-24px;translate:-50% 0;color:#ffe4a8;background:#111827dd;padding:2px 7px;border-radius:8px;font:700 10px/1.4 system-ui;white-space:nowrap}
+#zoneview .zvcard.phx-picked{outline:3px solid #f4d27e!important;box-shadow:0 0 24px #e4b85899!important}
+#zoneview .zvhead{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important}#phx-zone-search{flex:1 1 210px;min-height:38px;border:1px solid #bfa66d66;border-radius:6px;background:#0d1422;color:#f5ead4;padding:7px 10px;font:inherit}#zoneview .zvcard[hidden]{display:none!important}
+body.phx-selecting #zoneview .zvclose{display:none!important}
+@media(max-width:900px){#prompt{left:calc(50% - 30px)!important;right:auto!important;bottom:4px!important;width:min(620px,calc(100vw - 72px))!important;max-height:44dvh!important}#prompt .popts{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}.phx-dialog{bottom:4px!important;max-width:calc(100vw - 72px)!important}#prompt,.phx-dialog,#choice,#zoneview{font-size:12px!important}#prompt .ptitle,.ctitle,.zvhead,.phx-dialog{font-size:13px!important}#prompt .pnote{font-size:11px!important}#phx-decision .phx-decision-label{display:none}#phx-decision button{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.slot.phx-place-target{animation:none}.phx-dialog{transition:none!important}}
+`;
+ const boot=`<script>(()=>{document.addEventListener("pointerdown",e=>{const c=document.getElementById("choice");if(c&&c.style.display!=="none"&&!e.target.closest("#choice")&&!e.target.closest(".card"))globalThis.__phxDismissChoice?.();},true);document.addEventListener("keydown",e=>{if(e.key==="Escape")globalThis.__phxDismissChoice?.();});})();<\/script>`;
+ return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
+}
 function patch(source,rows,extras,dictionary,translateSource){
  let h=source;
+ const painful=rows.find(x=>x.slot===30);if(painful)painful.desc="①：發動這張卡的玩家從自己的牌組選 5 張不同的卡給對手確認；對手從中選 1 張。被選的卡加入發動者手牌，其餘 4 張送去發動者的休假區。";
  const get=k=>JSON.parse(h.match(new RegExp("const "+k+"\\s*=\\s*([^\\n]+);"))[1]);
  const put=(k,v)=>{let count=0;h=h.replace(new RegExp("const "+k+"\\s*=\\s*[^\\n]+;"),()=>{count++;return "const "+k+" = "+JSON.stringify(v)+";"});if(count!==1)throw Error("missing "+k)};
  const replace=(a,b)=>{if(!h.includes(a))throw Error("missing anchor "+a.slice(0,80));h=h.replaceAll(a,()=>b)};
@@ -197,8 +344,9 @@ function patch(source,rows,extras,dictionary,translateSource){
  replace('</head>','<style>body{background-color:#100b1d;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}#menu{background:radial-gradient(ellipse at 50% 38%,#33234f,#100b1d 65%,#080710)}#menu .mcaja{background:linear-gradient(150deg,#271b3c,#100b1c);border-color:#bc9b61;box-shadow:0 0 70px #8c64c02b,0 20px 70px #0009}#menu h1{font-size:clamp(22px,4.8vw,39px);letter-spacing:.15em;color:#ead5a6}#menu .msub{color:#c2b0dc;letter-spacing:.12em}.phx-notice{font-size:13px;line-height:1.85;color:#c6b4dc;text-align:center;margin:12px 0 20px}#menu [hidden],#btnUnstick[hidden]{display:none!important}#menu .mbig{border-radius:5px}#menu .mcaja{max-width:94vw}#menu #mAvatares,#menu label:has(+ #mAvatares){display:none}</style></head>');
  if(deck.length!==40||new Set(deck).size!==40)throw Error("invalid deck");
  replace('<button class="mbig sec" id="irOpciones">對戰設定</button>','<button class="mbig sec" id="irOpciones">對戰設定</button><p style="font-size:10px;text-align:center;opacity:.65;margin-top:18px">V0.6.0 · <a style="color:inherit" href="https://github.com/Phoenixes-Marketing/phoenixes-duel/tree/experiment/goat-web-v0.1" target="_blank" rel="noopener">原始碼與授權</a></p>');
- return {html:phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
+ return {html:phxDuelUI11(phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h)))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
 }
+document.querySelector("main small").textContent="INTERNAL EDITION · V0.6.1";document.querySelector("main .foot").firstChild.textContent="V0.6.1 · ";
 const status=document.getElementById("status"),load=document.getElementById("load"),file=document.getElementById("file"),recovery=document.getElementById("recovery"),progress=document.getElementById("progress");
 let loading=false;
 function failed(e){status.textContent="載入失敗："+(e?.message||"請檢查網路連線")+"。請重新載入。";recovery.hidden=false;progress.hidden=true;load.disabled=false;loading=false;}

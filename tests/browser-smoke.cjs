@@ -29,7 +29,7 @@ async function openHome(context, label) {
 
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
-  assert.match(await page.title(), /V0\.6\.0/);
+  assert.match(await page.title(), /V0\.6\.1/);
   assert.equal(engineRequests.filter((url) => /engine\/chunks/.test(url)).length, 27);
   assert.equal(engineRequests.filter((url) => /goat-simulador|cdn\.jsdelivr/.test(url)).length, 0, "不應改走外部引擎備援");
   assert.equal(problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
@@ -72,9 +72,16 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     assert.ok(desktopGrid.width >= 1280 * 0.6 && desktopGrid.height >= 720 * 0.5, `桌機牌桌佔比過小，頁面空白過多：${JSON.stringify(desktopGrid)}`);
     assert.equal(await desktopRun.page.locator('#grid .slot[data-zone="field"], #grid .slot[data-zone="extra"]').count(), 0, "場地區與額外牌組區仍然佔位");
 
-    await desktopRun.page.locator("#cardLayer .card.playable, #cardLayer .card.usable").first().click();
+    const firstPlayable = desktopRun.page.locator("#cardLayer .card.playable, #cardLayer .card.usable").first();
+    await firstPlayable.click();
     await desktopRun.page.locator("#choice").waitFor({ state: "visible" });
-    const actions = desktopRun.page.locator("#choice button");
+    let actions = desktopRun.page.locator("#choice button");
+    assert.equal((await actions.allTextContents()).some((text) => /取消/.test(text)), false, "卡牌操作選單不應保留取消列");
+    await desktopRun.page.locator("#stage").click({ position: { x: 8, y: 8 } });
+    await desktopRun.page.locator("#choice").waitFor({ state: "hidden" });
+    await firstPlayable.click();
+    await desktopRun.page.locator("#choice").waitFor({ state: "visible" });
+    actions = desktopRun.page.locator("#choice button");
     const actionTexts = await actions.allTextContents();
     const preferred = ["蓋放", "裏側守備表示", "通常出勤", "特殊出勤", "發動"];
     const chosen = preferred.find((name) => actionTexts.some((text) => text.includes(name)));
@@ -86,6 +93,15 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     if (await prompt.isVisible()) {
       const rect = await prompt.evaluate((element) => element.getBoundingClientRect().toJSON());
       assert.ok(rect.left >= 0 && rect.right <= 1280 && rect.top >= 0 && rect.bottom <= 720, "操作提示超出桌面視窗");
+      assert.ok(Math.abs(rect.left + rect.width / 2 - 640) < 24 && rect.bottom >= 680, `系統提示未固定在畫面中下方：${JSON.stringify(rect)}`);
+      const places = desktopRun.page.locator("#grid .slot.phx-place-target");
+      if (await places.count()) {
+        await places.first().click();
+        assert.equal(await desktopRun.page.locator("#phx-decision").count(), 1, "選定場地後沒有出現確認／取消控制");
+        assert.equal(await desktopRun.page.locator("#phx-intent-arrow").count(), 1, "選定場地後沒有顯示行動箭頭");
+        await desktopRun.page.screenshot({ path: path.join(artifacts, "desktop-place-selection.png") });
+        await desktopRun.page.locator("#phx-decision .phx-ok").click();
+      }
       const options = prompt.locator("button");
       if (await options.count()) await options.nth(Math.floor((await options.count()) / 2)).click();
     }
