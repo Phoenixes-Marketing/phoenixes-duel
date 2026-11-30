@@ -1,0 +1,2469 @@
+,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)\nend\nfunction s.op(e,tp,eg,ep,ev,re,r,rp)\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)\n\tlocal g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK,0,1,1,nil)\n\tif #g>0 then\n\t\tDuel.SendtoHand(g,nil,REASON_EFFECT)\n\t\tDuel.ConfirmCards(1-tp,g)\n\telse\n\t\tDuel.GoatConfirm(tp,LOCATION_DECK)\n\tend\nend\n","c504700170.lua":"--シャインエンジェル\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--special summon\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)\n\te1:SetCode(EVENT_BATTLE_DESTROYED)\n\te1:SetCondition(s.condition)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn e:GetHandler():IsLocation(LOCATION_GRAVE)\nend\nfunction s.filter(c,e,tp)\n\treturn c:IsAttackBelow(1500) and c:IsAttribute(ATTRIBUTE_LIGHT)\n\t\tand c:IsCanBeSpecialSummoned(e,0,tp,false,false)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)\n\tlocal g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK,0,1,1,nil,e,tp)\n\tif #g>0 then\n\t\tDuel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP_ATTACK)\n\telse\n\t\tDuel.GoatConfirm(tp,LOCATION_DECK)\n\tend\nend\n","c504700171.lua":"--孵化\n--Insect Imitation (GOAT)\n--summons monsters like cyber jar\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetLabel(0)\n\te1:SetCost(s.cost)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.activate)\n\tc:RegisterEffect(e1)\nend\nfunction s.cost(e,tp,eg,ep,ev,re,r,rp,chk)\n\te:SetLabel(100)\n\treturn true\nend\nfunction s.cfilter(c,e,tp,ft)\n\tlocal lv=c:GetLevel()\n\treturn lv>0 and (ft>0 or (c:IsControler(tp) and c:GetSequence()<5)) and (c:IsControler(tp) or c:IsFaceup())\nend\nfunction s.spfilter(c,lv,e,tp)\n\treturn c:GetLevel()==lv and c:IsRace(RACE_INSECT) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK+POS_FACEDOWN_DEFENSE)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tlocal ft=Duel.GetLocationCount(tp,LOCATION_MZONE)\n\tif chk==0 then\n\t\tif e:GetLabel()~=100 then return false end\n\t\te:SetLabel(0)\n\t\treturn ft>-1 and Duel.CheckReleaseGroupCost(tp,s.cfilter,1,false,nil,nil,e,tp,ft)\n\tend\n\tlocal rg=Duel.SelectReleaseGroupCost(tp,s.cfilter,1,1,false,nil,nil,e,tp,ft)\n\te:SetLabel(rg:GetFirst():GetLevel())\n\tDuel.Release(rg,REASON_COST)\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)\nend\nfunction s.activate(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end\n\tlocal lv=e:GetLabel()\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)\n\tlocal g=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_DECK,0,1,1,nil,lv+1,e,tp)\n\tif #g>0 then\n\t\tDuel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP_ATTACK+POS_FACEDOWN_DEFENSE)\n\telse\n\t\tDuel.GoatConfirm(tp,LOCATION_DECK)\n\tend\nend\n","c504700172.lua":"--巨大ネズミ\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--special summon\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)\n\te1:SetCode(EVENT_BATTLE_DESTROYED)\n\te1:SetCondition(s.condition)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn e:GetHandler():IsLocation(LOCATION_GRAVE)\nend\nfunction s.filter(c,e,tp)\n\treturn c:IsAttackBelow(1500) and c:IsAttribute(ATTRIBUTE_EARTH)\n\t\tand c:IsCanBeSpecialSummoned(e,0,tp,false,false)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)\n\tlocal g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK,0,1,1,nil,e,tp)\n\tif #g>0 then\n\t\tDuel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP_ATTACK)\n\telse\n\t\tDuel.GoatConfirm(tp,LOCATION_DECK)\n\tend\nend\n","c504700173.lua":"--鎖付き爆弾\n--Blast with Chain (Goat)\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_EQUIP)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetHintTiming(TIMING_DAMAGE_STEP)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DAMAGE_CAL)\n\te1:SetCondition(s.condition)\n\te1:SetCost(aux.RemainFieldCost)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetDescription(aux.Stringid(id,0))\n\te2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)\n\te2:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te2:SetCode(EVENT_LEAVE_FIELD)\n\te2:SetCondition(s.descon)\n\te2:SetTarget(s.destg)\n\te2:SetOperation(s.desop)\n\tc:RegisterEffect(e2)\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn Duel.GetCurrentPhase()~=PHASE_DAMAGE or not Duel.IsDamageCalculated()\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and chkc:IsFaceup() end\n\tif chk==0 then return e:IsHasType(EFFECT_TYPE_ACTIVATE) and Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)\n\tlocal g=Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_EQUIP,e:GetHandler(),1,0,0)\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tlocal c=e:GetHandler()\n\tif not c:IsLocation(LOCATION_SZONE) or not c:IsRelateToEffect(e) or c:IsStatus(STATUS_LEAVE_CONFIRMED) then return end\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then\n\t\tDuel.Equip(tp,c,tc)\n\t\t--Atkup\n\t\tlocal e1=Effect.CreateEffect(c)\n\t\te1:SetType(EFFECT_TYPE_EQUIP)\n\t\te1:SetCode(EFFECT_UPDATE_ATTACK)\n\t\te1:SetValue(500)\n\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD)\n\t\tc:RegisterEffect(e1)\n\t\t--Equip limit\n\t\tlocal e2=Effect.CreateEffect(c)\n\t\te2:SetType(EFFECT_TYPE_SINGLE)\n\t\te2:SetCode(EFFECT_EQUIP_LIMIT)\n\t\te2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)\n\t\te2:SetValue(s.eqlimit)\n\t\te2:SetReset(RESET_EVENT+RESETS_STANDARD)\n\t\tc:RegisterEffect(e2)\n\telse\n\t\tc:CancelToGrave(false)\n\tend\nend\nfunction s.eqlimit(e,c)\n\treturn c:GetControler()==e:GetOwnerPlayer()\nend\nfunction s.descon(e,tp,eg,ep,ev,re,r,rp)\n\treturn r&0x41==0x41 and e:GetHandler():GetEquipTarget()~=nil\nend\nfunction s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsOnField() end\n\tif chk==0 then return true end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)\n\tlocal g=Duel.SelectTarget(tp,aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0)\nend\nfunction s.desop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) then\n\t\tDuel.Destroy(tc,REASON_EFFECT)\n\tend\nend\n","c504700174.lua":"--水魔神－スーガ\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--atkdown\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_ATKCHANGE)\n\te1:SetType(EFFECT_TYPE_QUICK_O)\n\te1:SetRange(LOCATION_MZONE)\n\te1:SetCode(EVENT_PRE_DAMAGE_CALCULATE)\n\te1:SetProperty(EFFECT_FLAG_NO_TURN_RESET)\n\te1:SetCountLimit(1)\n\te1:SetCondition(s.condition)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn Duel.GetTurnPlayer()~=tp and Duel.GetAttackTarget()==e:GetHandler()\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.GetAttacker():IsCanBeEffectTarget(e) end\n\tDuel.SetTargetCard(Duel.GetAttacker())\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc:IsRelateToEffect(e) then\n\t\tlocal e1=Effect.CreateEffect(e:GetHandler())\n\t\te1:SetType(EFFECT_TYPE_SINGLE)\n\t\te1:SetCode(EFFECT_SET_ATTACK_FINAL)\n\t\te1:SetReset(RESET_PHASE+PHASE_DAMAGE_CAL)\n\t\te1:SetValue(0)\n\t\ttc:RegisterEffect(e1)\n\tend\nend\n","c504700175.lua":"--ネフティスの導き手\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--special summon\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te1:SetType(EFFECT_TYPE_IGNITION)\n\te1:SetRange(LOCATION_MZONE)\n\te1:SetCost(s.spcost)\n\te1:SetTarget(s.sptg)\n\te1:SetOperation(s.spop)\n\tc:RegisterEffect(e1)\nend\ns.listed_names={61441708}\nfunction s.mzfilter(c,tp)\n\treturn c:IsControler(tp) and c:GetSequence()<5\nend\nfunction s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tlocal c=e:GetHandler()\n\tlocal ft=Duel.GetLocationCount(tp,LOCATION_MZONE)\n\tif c:GetSequence()<5 then ft=ft+1 end\n\tif chk==0 then return ft>-1 and c:IsReleasable() and Duel.CheckReleaseGroupCost(tp,nil,1,false,nil,c)\n\t\tand (ft>0 or Duel.CheckReleaseGroupCost(tp,s.mzfilter,1,false,nil,c,tp)) end\n\tlocal rg=nil\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)\n\tif ft>0 then\n\t\trg=Duel.SelectReleaseGroupCost(tp,nil,1,1,false,nil,c)\n\telse\n\t\trg=Duel.SelectReleaseGroupCost(tp,s.mzfilter,1,1,false,nil,c,tp)\n\tend\n\trg:AddCard(c)\n\tDuel.Release(rg,REASON_COST)\nend\nfunction s.filter(c,e,tp)\n\treturn c:IsCode(61441708) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)\nend\nfunction s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK+LOCATION_HAND)\nend\nfunction s.spop(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)\n\tlocal g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK+LOCATION_HAND,0,1,1,nil,e,tp)\n\tif #g>0 then\n\t\tDuel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)\n\telse\n\t\tDuel.GoatConfirm(tp,LOCATION_HAND+LOCATION_DECK)\n\tend\nend\n","c504700176.lua":"--悪魔のくちづけ\n--Malevolent Nuzzler (GOAT)\n--Doesn't miss timing\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\taux.AddEquipProcedure(c)\n\t--Atk up\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetType(EFFECT_TYPE_EQUIP)\n\te2:SetCode(EFFECT_UPDATE_ATTACK)\n\te2:SetValue(700)\n\tc:RegisterEffect(e2)\n\t--to deck\n\tlocal e4=Effect.CreateEffect(c)\n\te4:SetDescription(aux.Stringid(id,0))\n\te4:SetCategory(CATEGORY_TODECK)\n\te4:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DELAY)\n\te4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)\n\te4:SetCode(EVENT_TO_GRAVE)\n\te4:SetCondition(s.tdcon)\n\te4:SetCost(s.tdcost)\n\te4:SetTarget(s.tdtg)\n\te4:SetOperation(s.tdop)\n\tc:RegisterEffect(e4)\nend\nfunction s.tdcon(e,tp,eg,ep,ev,re,r,rp)\n\treturn e:GetHandler():IsPreviousLocation(LOCATION_ONFIELD)\nend\nfunction s.tdcost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.CheckLPCost(tp,500) end\n\tDuel.PayLPCost(tp,500)\nend\nfunction s.tdtg(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return e:GetHandler():IsAbleToDeck() end\n\tDuel.SetOperationInfo(0,CATEGORY_TODECK,e:GetHandler(),1,0,0)\nend\nfunction s.tdop(e,tp,eg,ep,ev,re,r,rp)\n\tif e:GetHandler():IsRelateToEffect(e) then\n\t\tDuel.SendtoDeck(e:GetHandler(),nil,0,REASON_EFFECT)\n\tend\nend\n","c504700177.lua":"--XZ－キャタピラー・キャノン\n--XZ-Tank Cannon (GOAT)\n--Only mosnters in the mzone allowed as material\n--nomi monster instead of seminomi + \"Cannot be SS from GY\"\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--fusion material\n\tc:EnableReviveLimit()\n\tFusion.AddProcMix(c,true,true,62651957,64500000)\n\tFusion.AddContactProc(c,s.contactfil,s.contactop,true)\n\t--destroy\n\tlocal e3=Effect.CreateEffect(c)\n\te3:SetDescription(aux.Stringid(id,0))\n\te3:SetCategory(CATEGORY_DESTROY)\n\te3:SetType(EFFECT_TYPE_IGNITION)\n\te3:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te3:SetRange(LOCATION_MZONE)\n\te3:SetCost(s.descost)\n\te3:SetTarget(s.destg)\n\te3:SetOperation(s.desop)\n\tc:RegisterEffect(e3)\nend\nfunction s.contactfil(tp)\n\treturn Duel.GetMatchingGroup(Card.IsAbleToRemoveAsCost,tp,LOCATION_MZONE,0,nil)\nend\nfunction s.contactop(g)\n\tDuel.Remove(g,POS_FACEUP,REASON_COST+REASON_MATERIAL)\nend\nfunction s.descost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,nil) end\n\tDuel.DiscardHand(tp,Card.IsDiscardable,1,1,REASON_COST+REASON_DISCARD)\nend\nfunction s.filter(c)\n\treturn c:IsFacedown()\nend\nfunction s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsLocation(LOCATION_SZONE) and chkc:IsControler(1-tp) and s.filter(chkc) end\n\tif chk==0 then return Duel.IsExistingTarget(s.filter,tp,0,LOCATION_SZONE,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)\n\tlocal g=Duel.SelectTarget(tp,s.filter,tp,0,LOCATION_SZONE,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0)\nend\nfunction s.desop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc:IsRelateToEffect(e) and tc:IsFacedown() then\n\t\tDuel.Destroy(tc,REASON_EFFECT)\n\tend\nend\n","c504700178.lua":"--クリッター\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--search\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)\n\te1:SetCode(EVENT_TO_GRAVE)\n\te1:SetCondition(s.condition)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn e:GetHandler():IsPreviousLocation(LOCATION_ONFIELD)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)\nend\nfunction s.filter(c)\n\treturn c:IsAttackBelow(1500) and c:IsMonster() and c:IsAbleToHand()\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)\n\tlocal g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK,0,1,1,nil)\n\tif #g>0 then\n\t\tDuel.SendtoHand(g,nil,REASON_EFFECT)\n\t\tDuel.ConfirmCards(1-tp,g)\n\telse\n\t\tDuel.GoatConfirm(tp,LOCATION_DECK)\n\tend\nend\n","c504700179.lua":"--レスキューキャット\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--special summon\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te1:SetType(EFFECT_TYPE_IGNITION)\n\te1:SetRange(LOCATION_MZONE)\n\te1:SetCost(s.spcost)\n\te1:SetTarget(s.sptg)\n\te1:SetOperation(s.spop)\n\tc:RegisterEffect(e1)\nend\nfunction s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return e:GetHandler():IsAbleToGraveAsCost() end\n\tDuel.SendtoGrave(e:GetHandler(),REASON_COST)\nend\nfunction s.filter(c,e,tp)\n\treturn c:IsLevelBelow(3) and c:IsRace(RACE_BEAST) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)\nend\nfunction s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)\n\tlocal ft=Duel.GetLocationCount(tp,LOCATION_MZONE)\n\tif e:GetHandler():GetSequence()<5 then ft=ft+1 end\n\tif chk==0 then return ft>1 and not Duel.IsPlayerAffectedByEffect(tp,CARD_BLUEEYES_SPIRIT) end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,2,tp,LOCATION_DECK)\nend\nfunction s.spop(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.IsPlayerAffectedByEffect(tp,CARD_BLUEEYES_SPIRIT) or Duel.GetLocationCount(tp,LOCATION_MZONE)<=1 then return end\n\tlocal g=Duel.GetMatchingGroup(s.filter,tp,LOCATION_DECK,0,nil,e,tp)\n\tif #g>=2 then\n\t\tlocal fid=e:GetHandler():GetFieldID()\n\t\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)\n\t\tlocal sg=g:Select(tp,2,2,nil)\n\t\tDuel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)\n\t\tlocal tc=sg:GetFirst()\n\t\ttc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,fid)\n\t\ttc=sg:GetNext()\n\t\ttc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,fid)\n\t\tsg:KeepAlive()\n\t\tlocal e1=Effect.CreateEffect(e:GetHandler())\n\t\te1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)\n\t\te1:SetCode(EVENT_PHASE+PHASE_END)\n\t\te1:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)\n\t\te1:SetCountLimit(1)\n\t\te1:SetLabel(fid)\n\t\te1:SetLabelObject(sg)\n\t\te1:SetCondition(s.descon)\n\t\te1:SetOperation(s.desop)\n\t\tDuel.RegisterEffect(e1,tp)\n\telse\n\t\tDuel.GoatConfirm(tp,LOCATION_DECK)\n\tend\nend\nfunction s.desfilter(c,fid)\n\treturn c:GetFlagEffectLabel(id)==fid\nend\nfunction s.descon(e,tp,eg,ep,ev,re,r,rp)\n\tlocal g=e:GetLabelObject()\n\tif not g:IsExists(s.desfilter,1,nil,e:GetLabel()) then\n\t\tg:DeleteGroup()\n\t\te:Reset()\n\t\treturn false\n\telse return true end\nend\nfunction s.desop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal g=e:GetLabelObject()\n\tlocal tg=g:Filter(s.desfilter,nil,e:GetLabel())\n\tDuel.Destroy(tg,REASON_EFFECT)\nend\n","c504700180.lua":"--生贄の祭壇\n--Altar for Tribute\n--Tokens can be selected to send for cost (but no LP gain occurs)\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_RECOVER)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetCost(s.cost)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.activate)\n\tc:RegisterEffect(e1)\nend\nfunction s.cfilter(c)\n\treturn c:IsAbleToGraveAsCost() or c:IsType(TYPE_TOKEN)\nend\nfunction s.cost(e,tp,eg,ep,ev,re,r,rp,chk)\n\te:SetLabel(1)\n\tif chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)\n\tlocal g=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_MZONE,0,1,1,nil)\n\tlocal tc=g:GetFirst()\n\tlocal atk=(tc:IsType(TYPE_TOKEN) and 0) or tc:GetTextAttack()\n\tif atk<0 then atk=0 end\n\te:SetLabel(atk)\n\tDuel.SendtoGrave(tc,REASON_COST)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then\n\t\tlocal res=e:GetLabel()~=0\n\t\te:SetLabel(0)\n\t\treturn res\n\tend\n\tDuel.SetTargetPlayer(tp)\n\tDuel.SetTargetParam(e:GetLabel())\n\tDuel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,e:GetLabel())\n\te:SetLabel(0)\nend\nfunction s.activate(e,tp,eg,ep,ev,re,r,rp)\n\tlocal p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)\n\tDuel.Recover(p,d,REASON_EFFECT)\nend\n","c504700181.lua":"--精霊術師 ドリアード\n--Elemental Mistress Doriado (GOAT)\n--Effect applies in hand/GY as well\n--Effect never applies if its attribute is changed by another effect\n--Effect cannot be negated because it is also a condition\n--scripted by senpaizuri\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\tc:EnableReviveLimit()\n\t--Attribute\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_SINGLE)\n\te1:SetProperty(EFFECT_FLAG_SINGLE_RANGE+EFFECT_FLAG_CANNOT_DISABLE)\n\te1:SetCode(EFFECT_ADD_ATTRIBUTE)\n\te1:SetRange(0x16)\n\te1:SetCondition(s.condition)\n\te1:SetValue(0xf)\n\tc:RegisterEffect(e1)\nend\nfunction s.condition(e)\n\tlocal eff=e:GetHandler():IsHasEffect(EFFECT_CHANGE_ATTRIBUTE)\n\tif not eff then return true end\n\tlocal eval=eff:GetValue()\n\tlocal val=(type(eval)=='function' and eval(eff,e:GetHandler())) or eval\n\treturn e:GetHandler():GetOriginalAttribute()&val~=0\nend\n","c504700182.lua":"--鉄の騎士 ギア・フリード\n--Gearfried the Iron Knight (GOAT)\n--effect is continuous\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--destroy equip\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_DESTROY)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)\n\te1:SetCode(EVENT_EQUIP)\n\te1:SetTarget(s.destg)\n\te1:SetOperation(s.desop)\n\tc:RegisterEffect(e1)\nend\nfunction s.filter(c,ec)\n\treturn c:GetEquipTarget()==ec\nend\nfunction s.destg(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return eg:IsExists(s.filter,1,nil,e:GetHandler()) end\n\tlocal dg=eg:Filter(s.filter,nil,e:GetHandler())\n\te:SetLabelObject(dg)\nend\nfunction s.desop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tg=e:GetLabelObject()\n\tDuel.Destroy(tg,REASON_EFFECT)\nend\n","c504700183.lua":"--トゥーン・ヂェミナイ・エルフ\n--Toon Gemini Elf (GOAT)\n--effect is mandatory\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--cannot attack\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)\n\te1:SetCode(EVENT_SUMMON_SUCCESS)\n\te1:SetOperation(s.atklimit)\n\tc:RegisterEffect(e1)\n\tlocal e2=e1:Clone()\n\te2:SetCode(EVENT_SPSUMMON_SUCCESS)\n\tc:RegisterEffect(e2)\n\tlocal e3=e1:Clone()\n\te3:SetCode(EVENT_FLIP_SUMMON_SUCCESS)\n\tc:RegisterEffect(e3)\n\t--destroy\n\tlocal e4=Effect.CreateEffect(c)\n\te4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)\n\te4:SetRange(LOCATION_MZONE)\n\te4:SetCode(EVENT_LEAVE_FIELD)\n\te4:SetCondition(s.sdescon)\n\te4:SetOperation(s.sdesop)\n\tc:RegisterEffect(e4)\n\t--direct attack\n\tlocal e5=Effect.CreateEffect(c)\n\te5:SetType(EFFECT_TYPE_SINGLE)\n\te5:SetCode(EFFECT_DIRECT_ATTACK)\n\te5:SetCondition(s.dircon)\n\tc:RegisterEffect(e5)\n\t--handes\n\tlocal e6=Effect.CreateEffect(c)\n\te6:SetDescription(aux.Stringid(id,0))\n\te6:SetCategory(CATEGORY_HANDES)\n\te6:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)\n\te6:SetCode(EVENT_BATTLE_DAMAGE)\n\te6:SetCondition(s.condition)\n\te6:SetTarget(s.target)\n\te6:SetOperation(s.operation)\n\tc:RegisterEffect(e6)\nend\ns.listed_names={15259703}\nfunction s.atklimit(e,tp,eg,ep,ev,re,r,rp)\n\tlocal e1=Effect.CreateEffect(e:GetHandler())\n\te1:SetType(EFFECT_TYPE_SINGLE)\n\te1:SetCode(EFFECT_CANNOT_ATTACK)\n\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)\n\te:GetHandler():RegisterEffect(e1)\nend\nfunction s.sfilter(c)\n\treturn c:IsReason(REASON_DESTROY) and c:IsPreviousPosition(POS_FACEUP) and c:GetPreviousCodeOnField()==15259703 and c:IsPreviousLocation(LOCATION_ONFIELD)\nend\nfunction s.sdescon(e,tp,eg,ep,ev,re,r,rp)\n\treturn eg:IsExists(s.sfilter,1,nil)\nend\nfunction s.sdesop(e,tp,eg,ep,ev,re,r,rp)\n\tDuel.Destroy(e:GetHandler(),REASON_EFFECT)\nend\nfunction s.dirfilter1(c)\n\treturn c:IsFaceup() and c:IsCode(15259703)\nend\nfunction s.dirfilter2(c)\n\treturn c:IsFaceup() and c:IsType(TYPE_TOON)\nend\nfunction s.dircon(e)\n\treturn Duel.IsExistingMatchingCard(s.dirfilter1,e:GetHandlerPlayer(),LOCATION_ONFIELD,0,1,nil)\n\t\tand not Duel.IsExistingMatchingCard(s.dirfilter2,e:GetHandlerPlayer(),0,LOCATION_MZONE,1,nil)\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn ep~=tp\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.GetFieldGroupCount(ep,LOCATION_HAND,0)>0 end\n\tDuel.SetOperationInfo(0,CATEGORY_HANDES,nil,0,1-tp,1)\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tlocal g=Duel.GetFieldGroup(ep,LOCATION_HAND,0)\n\tif #g==0 then return end\n\tlocal sg=g:RandomSelect(1-tp,1)\n\tDuel.SendtoGrave(sg,REASON_EFFECT+REASON_DISCARD)\nend\n","c504700184.lua":"--幻想召喚師\n--Summoner of Illusions (GOAT)\n--tributing monster is a cost\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--flip\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_FLIP)\n\te1:SetCost(s.cost)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.rfilter(c,e,tp)\n\treturn Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_EXTRA,0,1,nil,e,tp,c)\nend\nfunction s.cost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.CheckReleaseGroupCost(tp,s.rfilter,1,false,nil,e:GetHandler(),e,tp) end\n\tlocal g=Duel.SelectReleaseGroupCost(tp,s.rfilter,1,1,false,nil,e:GetHandler(),e,tp)\n\tDuel.Release(g,REASON_COST)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)\nend\nfunction s.filter(c,e,tp,mc)\n\treturn c:IsType(TYPE_FUSION) and Duel.GetLocationCountFromEx(tp,tp,mc,c)>0 and c:IsCanBeSpecialSummoned(e,0,tp,false,false)\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tlocal c=e:GetHandler()\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)\n\tlocal sg=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp)\n\tif #sg>0 then\n\t\tDuel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)\n\t\tlocal e1=Effect.CreateEffect(c)\n\t\te1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)\n\t\te1:SetRange(LOCATION_MZONE)\n\t\te1:SetCode(EVENT_PHASE+PHASE_END)\n\t\te1:SetCondition(s.descon)\n\t\te1:SetOperation(s.desop)\n\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)\n\t\te1:SetCountLimit(1)\n\t\tsg:GetFirst():RegisterEffect(e1)\n\tend\nend\nfunction s.descon(e,tp,eg,ep,ev,re,r,rp)\n\treturn not e:GetHandler():IsHasEffect(66235877)\nend\nfunction s.desop(e,tp,eg,ep,ev,re,r,rp)\n\tDuel.Destroy(e:GetHandler(),REASON_EFFECT)\nend\n","c504700185.lua":"--スピリット・ドラゴン\n--Spirit Ryu (GOAT)\n--the effect is spell speed 1; implemented as quick effect that can only be CL1\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--atk up\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_ATKCHANGE)\n\te1:SetType(EFFECT_TYPE_QUICK_O)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetRange(LOCATION_MZONE)\n\te1:SetHintTiming(TIMING_BATTLE_PHASE+TIMING_CHAIN_END)\n\te1:SetCondition(s.adcon)\n\te1:SetCost(s.adcost)\n\te1:SetOperation(s.adop)\n\tc:RegisterEffect(e1)\nend\nfunction s.adcon(e,tp,eg,ep,ev,re,r,rp)\n\treturn Duel.GetTurnPlayer()==tp and (Duel.GetCurrentPhase()>=PHASE_BATTLE_START and Duel.GetCurrentPhase()<=PHASE_BATTLE) and Duel.GetCurrentChain()==0\n\t\tand (e:GetHandler()==Duel.GetAttacker() or e:GetHandler()==Duel.GetAttackTarget())\nend\nfunction s.cfilter(c)\n\treturn c:IsRace(RACE_DRAGON) and c:IsDiscardable() and c:IsAbleToGraveAsCost()\nend\nfunction s.adcost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_HAND,0,1,nil) end\n\tDuel.DiscardHand(tp,s.cfilter,1,1,REASON_COST+REASON_DISCARD)\nend\nfunction s.adop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal c=e:GetHandler()\n\tif c:IsRelateToEffect(e) and c:IsFaceup() then\n\t\tlocal e1=Effect.CreateEffect(c)\n\t\te1:SetType(EFFECT_TYPE_SINGLE)\n\t\te1:SetCode(EFFECT_UPDATE_ATTACK)\n\t\te1:SetValue(1000)\n\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD_DISABLE+RESET_PHASE+PHASE_BATTLE)\n\t\tc:RegisterEffect(e1)\n\t\tlocal e2=e1:Clone()\n\t\te2:SetCode(EFFECT_UPDATE_DEFENSE)\n\t\tc:RegisterEffect(e2)\n\tend\nend\n","c504700186.lua":"--暗黒のマンティコア\n--Manticore of Darkness (GOAT)\n--Its effect can be activated even if sent to the GY via the hand adjustment during the End Phase\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Register when sent to the GY\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)\n\te1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)\n\te1:SetCode(EVENT_TO_GRAVE)\n\te1:SetOperation(s.tgop)\n\tc:RegisterEffect(e1)\n\t--Special Summon\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetDescription(aux.Stringid(id,0))\n\te2:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)\n\te2:SetCode(EVENT_PHASE+PHASE_END)\n\te2:SetRange(LOCATION_GRAVE)\n\te2:SetCountLimit(1)\n\te2:SetCondition(s.spcon)\n\te2:SetCost(s.spcost)\n\te2:SetTarget(s.sptg)\n\te2:SetOperation(s.spop)\n\tc:RegisterEffect(e2)\n\tlocal e3=e2:Clone()\n\te3:SetCode(1)\n\te3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)\n\te3:SetProperty(EFFECT_FLAG_SINGLE_RANGE)\n\te3:SetCondition(aux.TRUE)\n\tc:RegisterEffect(e3)\nend\nfunction s.tgop(e,tp,eg,ep,ev,re,r,rp)\n\tif r&REASON_RETURN~=0 then return end\n\tif (r&(REASON_RULE|REASON_DISCARD|REASON_ADJUST))==(REASON_RULE|REASON_DISCARD|REASON_ADJUST) then\n\t\tDuel.RaiseSingleEvent(e:GetHandler(),1,e,0,0,0,0)\n\telse\n\t\te:GetHandler():RegisterFlagEffect(id,RESETS_STANDARD_PHASE_END,0,1)\n\tend\nend\nfunction s.spcon(e,tp,eg,ep,ev,re,r,rp)\n\treturn e:GetHandler():GetFlagEffect(id)~=0\nend\nfunction s.costfilter(c,ft)\n\treturn c:IsRace(RACES_BEAST_BWARRIOR_WINGB) and (c:IsLocation(LOCATION_HAND) or c:IsFaceup()) and c:IsAbleToGraveAsCost()\n\t\tand (ft>0 or (c:IsLocation(LOCATION_MZONE) and c:GetSequence()<5))\nend\nfunction s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tlocal ft=Duel.GetLocationCount(tp,LOCATION_MZONE)\n\tif chk==0 then return ft>-1 and Duel.IsExistingMatchingCard(s.costfilter,tp,LOCATION_HAND|LOCATION_MZONE,0,1,nil,ft) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)\n\tlocal g=Duel.SelectMatchingCard(tp,s.costfilter,tp,LOCATION_HAND|LOCATION_MZONE,0,1,1,nil,ft)\n\tDuel.SendtoGrave(g,REASON_COST)\nend\nfunction s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false) end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,e:GetHandler(),1,0,0)\nend\nfunction s.spop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal c=e:GetHandler()\n\tif c:IsRelateToEffect(e) then\n\t\tDuel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)\n\tend\nend\n","c504700187.lua":"--紅蓮の女守護兵\n--Crimson Sentry (GOAT)\n--Works the same way as Last Will (GOAT)\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--to deck\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_TODECK)\n\te1:SetType(EFFECT_TYPE_IGNITION)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te1:SetRange(LOCATION_MZONE)\n\te1:SetCost(Cost.SelfTribute)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.cfilter(c,tp)\n\treturn c:IsControler(tp) and c:IsPreviousControler(tp) and\n\t\t\tc:IsMonster() and c:IsReason(REASON_BATTLE) and c:IsAbleToDeck()\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tlocal e1=Effect.CreateEffect(e:GetHandler())\n\te1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)\n\te1:SetCode(EVENT_TO_GRAVE)\n\te1:SetReset(RESET_PHASE+PHASE_END)\n\te1:SetOperation(s.checkop)\n\tDuel.RegisterEffect(e1,tp)\n\tlocal e2=Effect.CreateEffect(e:GetHandler())\n\te2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)\n\te2:SetCode(EVENT_CUSTOM+id)\n\te2:SetCountLimit(1)\n\te2:SetReset(RESET_PHASE+PHASE_END)\n\te2:SetCondition(s.checkcon)\n\te2:SetOperation(s.checkop2)\n\tDuel.RegisterEffect(e2,tp)\nend\nfunction s.checkop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal g=eg:Filter(s.cfilter,nil,tp)\n\tif #g>0 then\n\t\tDuel.RaiseEvent(g,EVENT_CUSTOM+id,e,0,0,0,0)\n\t\te:Reset()\n\tend\nend\nfunction s.checkcon(e,tp,eg,ep,ev,re,r,rp)\n\treturn re:GetHandler()==e:GetHandler()\nend\nfunction s.todeckfilter(c,tp)\n\treturn c:IsControler(tp) and c:IsMonster() and c:IsAbleToDeck()\nend\nfunction s.checkop2(e,tp,eg,ep,ev,re,r,rp)\n\te:Reset()\n\tif Duel.SelectYesNo(tp,aux.Stringid(id,0)) then\n\t\tDuel.Hint(HINT_CARD,0,id)\n\t\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)\n\t\tlocal tc=eg:FilterSelect(tp,s.todeckfilter,1,1,nil,tp)\n\t\tif tc then\n\t\t\tDuel.SendtoDeck(tc,nil,SEQ_DECKBOTTOM,REASON_EFFECT)\n\t\tend\n\tend\nend\n","c504700188.lua":"--サイバーポッド\n--Cyber Jar (GOAT)\n--Scripted by edo9300\n--Unlike OCG, first both players reveal, then both summon\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--flip\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_DESTROY+CATEGORY_SPECIAL_SUMMON+CATEGORY_TOHAND+CATEGORY_SEARCH)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_FLIP)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tlocal g=Duel.GetFieldGroup(tp,LOCATION_MZONE,LOCATION_MZONE)\n\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0)\n\tDuel.SetPossibleOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,0,PLAYER_ALL,LOCATION_DECK)\nend\nfunction s.spchk(c,e,tp)\n\treturn c:IsLevelBelow(4) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK|POS_FACEDOWN_DEFENSE)\nend\nlocal function summon(g,e,p,tograve,ft)\n\tif #g==0 then return end\n\tif ft==0 then\n\t\ttograve:Merge(g)\n\t\treturn\n\tend\n\tif ft<#g then\n\t\tDuel.Hint(HINT_SELECTMSG,p,HINTMSG_SPSUMMON)\n\t\tlocal newg=g:Select(p,ft,ft,nil)\n\t\ttograve:Merge(g:Sub(newg))\n\t\tg=newg\n\tend\n\tfor tc in g:Iter() do\n\t\tDuel.SpecialSummonStep(tc,0,p,p,false,false,POS_FACEUP_ATTACK|POS_FACEDOWN_DEFENSE)\n\tend\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tlocal g=Duel.GetFieldGroup(tp,LOCATION_MZONE,LOCATION_MZONE)\n\tDuel.Destroy(g,REASON_EFFECT)\n\tDuel.BreakEffect()\n\tlocal p=Duel.GetTurnPlayer()\n\tlocal summonable1,nonsummonable1=Duel.GetDecktopGroup(p,5):Split(s.spchk,nil,e,p)\n\tlocal summonable2,nonsummonable2=Duel.GetDecktopGroup(1-p,5):Split(s.spchk,nil,e,1-p)\n\tlocal ft1=Duel.GetLocationCount(p,LOCATION_MZONE)\n\tif ft1>1 and Duel.IsPlayerAffectedByEffect(p,CARD_BLUEEYES_SPIRIT) and #summonable1>1 then\n\t\tnonsummonable1:Merge(summonable1)\n\t\tsummonable1:Clear()\n\tend\n\tlocal ft2=Duel.GetLocationCount(1-p,LOCATION_MZONE)\n\tif ft2>1 and Duel.IsPlayerAffectedByEffect(1-p,CARD_BLUEEYES_SPIRIT) and #summonable2>1 then\n\t\tnonsummonable2:Merge(summonable2)\n\t\tsummonable2:Clear()\n\tend\n\tlocal tohand,tograve=nonsummonable1:Merge(nonsummonable2):Split(Card.IsAbleToHand,nil)\n\tDuel.DisableShuffleCheck()\n\tDuel.ConfirmDecktop(p,5)\n\tDuel.ConfirmDecktop(1-p,5)\n\tsummon(summonable1,e,p,tograve,ft1)\n\tsummon(summonable2,e,1-p,tograve,ft2)\n\tDuel.SpecialSummonComplete()\n\tif #tohand>0 then\n\t\tDuel.SendtoHand(tohand,nil,REASON_EFFECT)\n\t\tDuel.ShuffleHand(tp)\n\t\tDuel.ShuffleHand(1-tp)\n\tend\n\tif #tograve>0 then\n\t\tDuel.SendtoGrave(tograve,REASON_EFFECT)\n\tend\n\tlocal fg=Duel.GetMatchingGroup(Card.IsFacedown,tp,LOCATION_MZONE,LOCATION_MZONE,nil)\n\tDuel.ShuffleSetCard(fg)\nend\n","c504700189.lua":"--我が身を盾に\n--My Body as a Shield (GOAT)\n--Cannot be used during the damage step\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Negate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_NEGATE+CATEGORY_DESTROY)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetCode(EVENT_CHAINING)\n\te1:SetCondition(s.condition)\n\te1:SetCost(Cost.PayLP(1500))\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.cfilter(c)\n\treturn c:IsOnField() and c:IsMonster()\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\tif tp==ep or not Duel.IsChainNegatable(ev) then return false end\n\tif not re:IsMonsterEffect() and not re:IsHasType(EFFECT_TYPE_ACTIVATE) then return false end\n\tlocal ex,tg,tc=Duel.GetOperationInfo(ev,CATEGORY_DESTROY)\n\treturn ex and tg~=nil and tc+tg:FilterCount(s.cfilter,nil)-#tg>0\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)\n\tif re:GetHandler():IsDestructable() and re:GetHandler():IsRelateToEffect(re) then\n\t\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)\n\tend\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then\n\t\tDuel.Destroy(eg,REASON_EFFECT)\n\tend\nend\n","c504700190.lua":"--地雷蜘蛛\n--Jirai Gumo (GOAT)\n--Tossing a coin is a cost to attack, not an effect\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Toss a coin and halve the player's LP\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_COIN)\n\te1:SetType(EFFECT_TYPE_SINGLE)\n\te1:SetCode(EFFECT_ATTACK_COST)\n\te1:SetOperation(s.atop)\n\tc:RegisterEffect(e1)\nend\nfunction s.atop(e,tp,eg,ep,ev,re,r,rp)\n\tif Duel.IsAttackCostPaid()~=2 and e:GetHandler():IsLocation(LOCATION_MZONE) then\n\t\tDuel.AttackCostPaid()\n\t\tif not Duel.CallCoin(tp) then\n\t\t\tDuel.SetLP(tp,Duel.GetLP(tp)//2)\n\t\tend\n\tend\nend\n","c511000228.lua":"--カタパルト·タートル\n--Catapult Turtle (Pre-Errata)\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Tribute 1 monster to inflict damage equal to half of its ATK\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_DAMAGE)\n\te1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)\n\te1:SetType(EFFECT_TYPE_IGNITION)\n\te1:SetRange(LOCATION_MZONE)\n\te1:SetCost(s.cost)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.cost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.CheckReleaseGroupCost(tp,nil,1,false,nil,nil) end\n\tlocal sg=Duel.SelectReleaseGroupCost(tp,nil,1,1,false,nil,nil)\n\te:SetLabel(sg:GetFirst():GetAttack()/2)\n\tDuel.Release(sg,REASON_COST)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tDuel.SetTargetPlayer(1-tp)\n\tDuel.SetTargetParam(e:GetLabel())\n\tDuel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,e:GetLabel())\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tlocal p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)\n\tDuel.Damage(p,d,REASON_EFFECT)\nend","c511000818.lua":"--キラー·スネーク\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--to hand\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_TRIGGER_O+EFFECT_TYPE_FIELD)\n\te1:SetCategory(CATEGORY_TOHAND)\n\te1:SetCode(EVENT_PHASE+PHASE_STANDBY)\n\te1:SetRange(LOCATION_GRAVE)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCondition(s.condition)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\ns.listed_names={8131171}\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn Duel.GetTurnPlayer()==tp and Duel.IsExistingMatchingCard(Card.IsCode,tp,LOCATION_GRAVE,0,1,nil,8131171)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return e:GetHandler():IsAbleToHand() end\n\tDuel.SetOperationInfo(0,CATEGORY_TOHAND,e:GetHandler(),1,0,0)\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tif e:GetHandler():IsRelateToEffect(e) then\n\t\tDuel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)\n\tend\nend\n","c511000824.lua":"--破壊輪\n--Ring of Destruction (Pre-Errata)\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_DESTROY+CATEGORY_DAMAGE)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetHintTiming(0,TIMING_DRAW_PHASE+TIMINGS_CHECK_MONSTER_E)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.activate)\n\tc:RegisterEffect(e1)\nend\nfunction s.filter(c)\n\treturn c:IsFaceup() and c:IsDestructable()\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsLocation(LOCATION_MZONE) and s.filter(chkc) end\n\tif chk==0 then return Duel.IsExistingTarget(s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)\n\tlocal g=Duel.SelectTarget(tp,s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)\n\tDuel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,PLAYER_ALL,0)\nend\nfunction s.activate(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then\n\t\tlocal atk=tc:GetAttack()\n\t\tif Duel.Destroy(tc,REASON_EFFECT)>0 then\n\t\t\tDuel.Damage(1-tp,atk,REASON_EFFECT,true)\n\t\t\tDuel.Damage(tp,atk,REASON_EFFECT,true)\n\t\t\tDuel.RDComplete()\n\t\tend\n\tend\nend\n","c511000825.lua":"--破壊輪\n--Ring of Destruction (Pre-Errata)\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_DESTROY+CATEGORY_DAMAGE)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetHintTiming(0,TIMING_DRAW_PHASE+TIMINGS_CHECK_MONSTER_E)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.activate)\n\tc:RegisterEffect(e1)\nend\nfunction s.filter(c)\n\treturn c:IsFaceup() and c:IsDestructable()\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsLocation(LOCATION_MZONE) and s.filter(chkc) end\n\tif chk==0 then return Duel.IsExistingTarget(s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)\n\tlocal g=Duel.SelectTarget(tp,s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)\n\tDuel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,PLAYER_ALL,0)\nend\nfunction s.activate(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then\n\t\tlocal atk=tc:GetAttack()\n\t\tif Duel.Destroy(tc,REASON_EFFECT)>0 then\n\t\t\tDuel.Damage(1-tp,atk,REASON_EFFECT,true)\n\t\t\tDuel.Damage(tp,atk,REASON_EFFECT,true)\n\t\t\tDuel.RDComplete()\n\t\tend\n\tend\nend\n","c511000868.lua":"--ドル·ドラ\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--to grave\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)\n\te1:SetCode(EVENT_TO_GRAVE)\n\te1:SetOperation(s.regop)\n\tc:RegisterEffect(e1)\nend\nfunction s.regop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal c=e:GetHandler()\n\tif c:IsReason(REASON_DESTROY) and (c:GetPreviousLocation()&LOCATION_ONFIELD)~=0 then\n\t\t--spsummon\n\t\tlocal e1=Effect.CreateEffect(c)\n\t\te1:SetDescription(aux.Stringid(id,0))\n\t\te1:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\t\te1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)\n\t\te1:SetRange(LOCATION_GRAVE)\n\t\te1:SetCode(EVENT_PHASE+PHASE_END)\n\t\te1:SetCost(s.spcost)\n\t\te1:SetTarget(s.sptg)\n\t\te1:SetOperation(s.spop)\n\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)\n\t\tc:RegisterEffect(e1)\n\tend\nend\nfunction s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tlocal c=e:GetHandler()\n\tif chk==0 then return c:GetFlagEffect(id)==0 end\n\tc:RegisterFlagEffect(id,0,0,1)\nend\nfunction s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,e:GetHandler(),1,0,0)\nend\nfunction s.spop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal c=e:GetHandler()\n\tif c:IsRelateToEffect(e) and Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)~=0 then\n\t\tlocal e1=Effect.CreateEffect(c)\n\t\te1:SetType(EFFECT_TYPE_SINGLE)\n\t\te1:SetCode(EFFECT_SET_ATTACK)\n\t\te1:SetValue(1000)\n\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD_DISABLE)\n\t\tc:RegisterEffect(e1)\n\t\tlocal e2=e1:Clone()\n\t\te2:SetCode(EFFECT_SET_DEFENSE)\n\t\tc:RegisterEffect(e2)\n\tend\nend\n","c511001039.lua":"--混沌の黒魔術師\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--summon success\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(id,0))\n\te1:SetCategory(CATEGORY_TOHAND)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DAMAGE_STEP)\n\te1:SetCode(EVENT_SUMMON_SUCCESS)\n\te1:SetTarget(s.sptg)\n\te1:SetOperation(s.spop)\n\tc:RegisterEffect(e1)\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetDescription(aux.Stringid(id,0))\n\te2:SetCategory(CATEGORY_TOHAND)\n\te2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)\n\te2:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DAMAGE_STEP)\n\te2:SetCode(EVENT_SPSUMMON_SUCCESS)\n\te2:SetTarget(s.sptg)\n\te2:SetOperation(s.spop)\n\tc:RegisterEffect(e2)\n\t--redirect\n\tlocal e3=Effect.CreateEffect(c)\n\te3:SetType(EFFECT_TYPE_SINGLE)\n\te3:SetCode(EFFECT_LEAVE_FIELD_REDIRECT)\n\te3:SetCondition(s.recon)\n\te3:SetValue(LOCATION_REMOVED)\n\tc:RegisterEffect(e3)\n\t--redirect\n\tlocal e4=Effect.CreateEffect(c)\n\te4:SetType(EFFECT_TYPE_SINGLE)\n\te4:SetCode(EFFECT_BATTLE_DESTROY_REDIRECT)\n\te4:SetValue(LOCATION_REMOVED)\n\tc:RegisterEffect(e4)\nend\nfunction s.tgfilter(c)\n\treturn c:IsSpell() and c:IsAbleToHand()\nend\nfunction s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:GetLocation()==LOCATION_GRAVE and chkc:GetControler()==tp and s.tgfilter(chkc) end\n\tif chk==0 then return Duel.IsExistingTarget(s.tgfilter,tp,LOCATION_GRAVE,0,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)\n\tlocal g=Duel.SelectTarget(tp,s.tgfilter,tp,LOCATION_GRAVE,0,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_TOHAND,g,1,0,0)\nend\nfunction s.spop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc:IsRelateToEffect(e) then\n\t\tDuel.SendtoHand(tc,nil,REASON_EFFECT)\n\t\tDuel.ConfirmCards(1-tp,tc)\n\tend\nend\nfunction s.recon(e)\n\treturn e:GetHandler():IsFaceup()\nend\n","c511002851.lua":"--強化支援メカ・ヘビーウェポン\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\taux.AddUnionProcedure(c,aux.FilterBoolFunction(Card.IsRace,RACE_MACHINE),true,false)\n\t--Atk up\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_EQUIP)\n\te1:SetCode(EFFECT_UPDATE_ATTACK)\n\te1:SetValue(500)\n\te1:SetCondition(aux.IsUnionState)\n\tc:RegisterEffect(e1)\n\t--Def up\n\tlocal e2=e1:Clone()\n\te2:SetCode(EFFECT_UPDATE_DEFENSE)\n\tc:RegisterEffect(e2)\nend\n","c511002852.lua":"--Y－ドラゴン・ヘッド\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\taux.AddUnionProcedure(c,aux.FilterBoolFunction(Card.IsCode,62651957),true)\n\t--Atk up\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_EQUIP)\n\te1:SetCode(EFFECT_UPDATE_ATTACK)\n\te1:SetValue(400)\n\te1:SetCondition(aux.IsUnionState)\n\tc:RegisterEffect(e1)\n\t--Def up\n\tlocal e2=e1:Clone()\n\te2:SetCode(EFFECT_UPDATE_DEFENSE)\n\tc:RegisterEffect(e2)\nend\ns.listed_names={62651957}\n","c511002853.lua":"--Z－メタル・キャタピラー\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\taux.AddUnionProcedure(c,aux.FilterBoolFunction(Card.IsCode,62651957,65622692),true)\n\t--Atk up\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_EQUIP)\n\te1:SetCode(EFFECT_UPDATE_ATTACK)\n\te1:SetValue(600)\n\te1:SetCondition(aux.IsUnionState)\n\tc:RegisterEffect(e1)\n\t--Def up\n\tlocal e2=e1:Clone()\n\te2:SetCode(EFFECT_UPDATE_DEFENSE)\n\tc:RegisterEffect(e2)\nend\ns.listed_names={62651957,65622692}\n","c511002982.lua":"--検閲\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\tc:RegisterEffect(e1)\n\t--\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetDescription(aux.Stringid(16227556,0))\n\te2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)\n\te2:SetCode(EVENT_PHASE+PHASE_STANDBY)\n\te2:SetRange(LOCATION_SZONE)\n\te2:SetCondition(s.cfcon)\n\te2:SetCost(s.cfcost)\n\te2:SetOperation(s.cfop)\n\tc:RegisterEffect(e2)\nend\nfunction s.cfcon(e,tp,eg,ep,ev,re,r,rp)\n\treturn Duel.GetTurnPlayer()~=tp and Duel.GetFieldGroupCount(tp,0,LOCATION_HAND)~=0\nend\nfunction s.cfcost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.CheckLPCost(tp,500) end\n\tDuel.PayLPCost(tp,500)\nend\nfunction s.cfop(e,tp,eg,ep,ev,re,r,rp)\n\tif not e:GetHandler():IsRelateToEffect(e) then return end\n\tlocal g=Duel.GetFieldGroup(tp,0,LOCATION_HAND):RandomSelect(tp,1)\n\tif #g~=0 then\n\t\tDuel.ConfirmCards(tp,g)\n\t\tDuel.ShuffleHand(1-tp)\n\tend\nend\n","c511002983.lua":"--リサイクル\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\tc:RegisterEffect(e1)\n\t--recycle\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetDescription(aux.Stringid(96316857,0))\n\te2:SetCategory(CATEGORY_TODECK)\n\te2:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)\n\te2:SetCode(EVENT_PHASE+PHASE_STANDBY)\n\te2:SetRange(LOCATION_SZONE)\n\te2:SetCondition(s.rccon)\n\te2:SetCost(s.rccost)\n\te2:SetTarget(s.rctg)\n\te2:SetOperation(s.rcop)\n\tc:RegisterEffect(e2)\nend\nfunction s.rccon(e,tp,eg,ep,ev,re,r,rp)\n\treturn Duel.GetTurnPlayer()==tp\nend\nfunction s.rccost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.CheckLPCost(tp,300) end\n\tDuel.PayLPCost(tp,300)\nend\nfunction s.filter(c)\n\treturn c:IsAbleToDeck() and not c:IsMonster()\nend\nfunction s.rctg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_GRAVE) and s.filter(chkc) end\n\tif chk==0 then return Duel.IsExistingTarget(s.filter,tp,LOCATION_GRAVE,0,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)\n\tlocal g=Duel.SelectTarget(tp,s.filter,tp,LOCATION_GRAVE,0,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_TODECK,g,1,0,0)\nend\nfunction s.rcop(e,tp,eg,ep,ev,re,r,rp)\n\tif not e:GetHandler():IsRelateToEffect(e) then return end\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) then\n\t\tDuel.SendtoDeck(tc,nil,1,REASON_EFFECT)\n\tend\nend\n","c511002995.lua":"--洗脳－ブレインコントロール\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_CONTROL)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetCost(s.cost)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.activate)\n\tc:RegisterEffect(e1)\nend\nfunction s.cost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.CheckLPCost(tp,800) end\n\tDuel.PayLPCost(tp,800)\nend\nfunction s.filter(c)\n\treturn c:IsControlerCanBeChanged() and c:IsFaceup()\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(1-tp) and s.filter(chkc) end\n\tif chk==0 then return Duel.IsExistingTarget(s.filter,tp,0,LOCATION_MZONE,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONTROL)\n\tlocal g=Duel.SelectTarget(tp,s.filter,tp,0,LOCATION_MZONE,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_CONTROL,g,1,0,0)\nend\nfunction s.activate(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then\n\t\tDuel.GetControl(tc,tp,PHASE_END,1)\n\tend\nend\n","c511002998.lua":"--王家の眠る谷－ネクロバレー (Pre-Errata)\n--Necrovalley (Pre-Errata)\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\tc:RegisterEffect(e1)\n\t--Increase ATK/DEF\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetType(EFFECT_TYPE_FIELD)\n\te2:SetCode(EFFECT_UPDATE_ATTACK)\n\te2:SetRange(LOCATION_FZONE)\n\te2:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE)\n\te2:SetTarget(aux.TargetBoolFunction(Card.IsSetCard,0x2e))\n\te2:SetValue(500)\n\tc:RegisterEffect(e2)\n\tlocal e3=e2:Clone()\n\te3:SetCode(EFFECT_UPDATE_DEFENSE)\n\tc:RegisterEffect(e3)\n\t--Cards in the GY cannot be banished\n\tlocal e4=Effect.CreateEffect(c)\n\te4:SetType(EFFECT_TYPE_FIELD)\n\te4:SetCode(EFFECT_CANNOT_REMOVE)\n\te4:SetRange(LOCATION_FZONE)\n\te4:SetTargetRange(LOCATION_GRAVE,0)\n\te4:SetCondition(s.contp)\n\tc:RegisterEffect(e4)\n\tlocal e5=e4:Clone()\n\te5:SetTargetRange(0,LOCATION_GRAVE)\n\te5:SetCondition(s.conntp)\n\tc:RegisterEffect(e5)\n\t--Necrovalley effect\n\tlocal e6=Effect.CreateEffect(c)\n\te6:SetType(EFFECT_TYPE_FIELD)\n\te6:SetCode(EFFECT_NECRO_VALLEY)\n\te6:SetRange(LOCATION_FZONE)\n\te6:SetTargetRange(LOCATION_GRAVE,0)\n\te6:SetCondition(s.contp)\n\te6:SetOperation(s.discon)\n\tc:RegisterEffect(e6)\n\tlocal e7=e6:Clone()\n\te7:SetTargetRange(0,LOCATION_GRAVE)\n\te7:SetCondition(s.conntp)\n\tc:RegisterEffect(e7)\n\tlocal e8=Effect.CreateEffect(c)\n\te8:SetType(EFFECT_TYPE_FIELD)\n\te8:SetCode(EFFECT_NECRO_VALLEY)\n\te8:SetRange(LOCATION_FZONE)\n\te8:SetProperty(EFFECT_FLAG_PLAYER_TARGET)\n\te8:SetTargetRange(1,0)\n\te8:SetCondition(s.contp)\n\te8:SetOperation(s.discon)\n\tc:RegisterEffect(e8)\n\tlocal e9=e8:Clone()\n\te9:SetTargetRange(0,1)\n\te9:SetCondition(s.conntp)\n\tc:RegisterEffect(e9)\n\t--Negate on resolution if an effect would move a card in the GY (other than itself)\n\tlocal e10=Effect.CreateEffect(c)\n\te10:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)\n\te10:SetCode(EVENT_CHAIN_SOLVING)\n\te10:SetRange(LOCATION_FZONE)\n\te10:SetOperation(s.disop)\n\tc:RegisterEffect(e10)\nend\ns.listed_series={0x2e}\nfunction s.discon(e,c)\n\treturn e:GetHandler()~=c\nend\nfunction s.contp(e)\n\treturn not Duel.IsPlayerAffectedByEffect(e:GetHandler():GetControler(),EFFECT_NECRO_VALLEY_IM)\nend\nfunction s.conntp(e)\n\treturn not Duel.IsPlayerAffectedByEffect(1-e:GetHandler():GetControler(),EFFECT_NECRO_VALLEY_IM)\nend\nfunction s.disfilter(c,im0,im1,re)\n\tif c:IsControler(0) then return im0 and c:IsHasEffect(EFFECT_NECRO_VALLEY) and c:IsRelateToEffect(re)\n\telse return im1 and c:IsHasEffect(EFFECT_NECRO_VALLEY) and c:IsRelateToEffect(re) end\nend\nfunction s.discheck(ev,category,re,im0,im1,targets)\n\tlocal ex,tg,ct,p,v=Duel.GetOperationInfo(ev,category)\n\tif not ex then return false end\n\tif v==LOCATION_GRAVE then\n\t\tif p==0 then return im0\n\t\telseif p==1 then return im1\n\t\telseif p==PLAYER_ALL then return im0 and im1\n\t\tend\n\tend\n\tif tg and #tg>0 then\n\t\tif targets and targets:IsContains(re:GetHandler()) then\n\t\t\treturn tg:IsExists(s.disfilter,1,nil,im0,im1,re)\n\t\telse\n\t\t\treturn tg:IsExists(s.disfilter,1,re:GetHandler(),im0,im1,re)\n\t\tend\n\tend\n\treturn false\nend\nfunction s.disop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=re:GetHandler()\n\tif not Duel.IsChainDisablable(ev) or tc:IsHasEffect(EFFECT_NECRO_VALLEY_IM) then return end\n\tlocal res=false\n\tlocal targets=nil\n\tif re:IsHasProperty(EFFECT_FLAG_CARD_TARGET) then\n\t\ttargets=Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS)\n\tend\n\tlocal im0=not Duel.IsPlayerAffectedByEffect(0,EFFECT_NECRO_VALLEY_IM)\n\tlocal im1=not Duel.IsPlayerAffectedByEffect(1,EFFECT_NECRO_VALLEY_IM)\n\tif not res and s.discheck(ev,CATEGORY_SPECIAL_SUMMON,re,im0,im1,targets) then res=true end\n\tif not res and s.discheck(ev,CATEGORY_REMOVE,re,im0,im1,targets) then res=true end\n\tif not res and s.discheck(ev,CATEGORY_TOHAND,re,im0,im1,targets) then res=true end\n\tif not res and s.discheck(ev,CATEGORY_TODECK,re,im0,im1,targets) then res=true end\n\tif not res and s.discheck(ev,CATEGORY_TOEXTRA,re,im0,im1,targets) then res=true end\n\tif not res and s.discheck(ev,CATEGORY_LEAVE_GRAVE,re,im0,im1,targets) then res=true end\n\tif res then Duel.NegateEffect(ev) end\nend\n","c511003006.lua":"--俊足のギラザウルス\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--special summon\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_FIELD)\n\te1:SetCode(EFFECT_SPSUMMON_PROC)\n\te1:SetProperty(EFFECT_FLAG_UNCOPYABLE)\n\te1:SetRange(LOCATION_HAND)\n\te1:SetCondition(s.spcon)\n\te1:SetValue(1)\n\tc:RegisterEffect(e1)\n\t--spsummon success\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)\n\te2:SetCode(EVENT_SPSUMMON_SUCCESS)\n\te2:SetOperation(s.trigop)\n\tc:RegisterEffect(e2)\n\t--spsummon\n\tlocal e3=Effect.CreateEffect(c)\n\te3:SetCategory(CATEGORY_SPECIAL_SUMMON)\n\te3:SetDescription(aux.Stringid(45894482,0))\n\te3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)\n\te3:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te3:SetCode(EVENT_CUSTOM+45894482)\n\te3:SetTarget(s.sptg)\n\te3:SetOperation(s.spop)\n\tc:RegisterEffect(e3)\n\te2:SetLabelObject(e3)\nend\nfunction s.spcon(e,c)\n\tif c==nil then return true end\n\treturn Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0\nend\nfunction s.trigop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal c=e:GetHandler()\n\tif c:GetSummonType()==SUMMON_TYPE_SPECIAL+1\n\t\tand e:GetLabelObject():IsActivatable(tp)\n\t\tand Duel.GetLocationCount(1-tp,LOCATION_MZONE)>0\n\t\tand Duel.IsExistingTarget(s.filter,1-tp,LOCATION_GRAVE,0,1,nil,e,1-tp)\n\t\tand Duel.SelectEffectYesNo(1-tp,c) then\n\t\tDuel.RaiseSingleEvent(c,EVENT_CUSTOM+45894482,e,r,rp,tp,0)\n\tend\nend\nfunction s.filter(c,e,tp)\n\treturn c:IsCanBeSpecialSummoned(e,0,tp,false,false)\nend\nfunction s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsControler(1-tp) and chkc:IsLocation(LOCATION_GRAVE) and s.filter(chkc,e,1-tp) end\n\tif chk==0 then return true end\n\tDuel.Hint(HINT_SELECTMSG,1-tp,HINTMSG_SPSUMMON)\n\tlocal g=Duel.SelectTarget(1-tp,s.filter,1-tp,LOCATION_GRAVE,0,1,1,nil,e,1-tp)\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)\nend\nfunction s.spop(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) then\n\t\tDuel.SpecialSummon(tc,0,1-tp,1-tp,false,false,POS_FACEUP)\n\tend\nend\n","c511003027.lua":"--冥界の使者\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--search\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetDescription(aux.Stringid(75043725,0))\n\te1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)\n\te1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)\n\te1:SetCode(EVENT_TO_GRAVE)\n\te1:SetCondition(s.condition)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.operation)\n\tc:RegisterEffect(e1)\nend\nfunction s.condition(e,tp,eg,ep,ev,re,r,rp)\n\treturn e:GetHandler():IsPreviousLocation(LOCATION_ONFIELD)\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)\nend\nfunction s.filter(c)\n\treturn c:IsLevelBelow(3) and c:IsType(TYPE_NORMAL) and c:IsAbleToHand()\nend\nfunction s.operation(e,tp,eg,ep,ev,re,r,rp)\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)\n\tlocal g1=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK,0,1,1,nil)\n\tlocal tc1=g1:GetFirst()\n\tDuel.Hint(HINT_SELECTMSG,1-tp,HINTMSG_ATOHAND)\n\tlocal g2=Duel.SelectMatchingCard(1-tp,s.filter,tp,0,LOCATION_DECK,1,1,nil)\n\tlocal tc2=g2:GetFirst()\n\tg1:Merge(g2)\n\tDuel.SendtoHand(g1,nil,REASON_EFFECT)\n\tif tc1 then Duel.ConfirmCards(1-tp,tc1) else tc1=Duel.GetFieldGroup(tp,LOCATION_DECK,0) Duel.ConfirmCards(1-tp,tc1) end\n\tif tc2 then\tDuel.ConfirmCards(tp,tc2) else tc2=Duel.GetFieldGroup(1-tp,LOCATION_DECK,0) Duel.ConfirmCards(tp,tc2) end\nend\n","c511003028.lua":"--闇の訪れ\nlocal s,id=GetID()\nfunction s.initial_effect(c)\n\t--Activate\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetCategory(CATEGORY_POSITION)\n\te1:SetType(EFFECT_TYPE_ACTIVATE)\n\te1:SetProperty(EFFECT_FLAG_CARD_TARGET)\n\te1:SetCode(EVENT_FREE_CHAIN)\n\te1:SetCost(s.cost)\n\te1:SetTarget(s.target)\n\te1:SetOperation(s.activate)\n\tc:RegisterEffect(e1)\nend\nfunction s.cost(e,tp,eg,ep,ev,re,r,rp,chk)\n\tif chk==0 then return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,2,e:GetHandler()) end\n\tDuel.DiscardHand(tp,Card.IsDiscardable,2,2,REASON_COST+REASON_DISCARD)\nend\nfunction s.filter(c)\n\treturn c:IsFaceup() and c:IsCanTurnSet()\nend\nfunction s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)\n\tif chkc then return chkc:IsLocation(LOCATION_MZONE) and s.filter(chkc) end\n\tif chk==0 then return Duel.IsExistingTarget(s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)\n\tlocal g=Duel.SelectTarget(tp,s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)\n\tDuel.SetOperationInfo(0,CATEGORY_POSITION,g,1,0,0)\nend\nfunction s.activate(e,tp,eg,ep,ev,re,r,rp)\n\tlocal tc=Duel.GetFirstTarget()\n\tif tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then\n\t\tDuel.ChangePosition(tc,POS_FACEDOWN_ATTACK,0,POS_FACEDOWN_DEFENSE,0)\n\tend\nend\n"};
+function scriptReader(name){
+  const b = name.split(/[\\/]/).pop();
+  return SCRIPTS[b] ?? null;
+}
+
+return {SCRIPTS, scriptReader};
+})();
+const {GoatDuel} = (()=>{
+/* ════════════════════════════════════════════════════════════════════
+   ADAPTADOR: mensajes de ocgcore  →  eventos genéricos de vista.
+
+   Esta es la pieza clave del proyecto. Ni la vista sabe qué es ocgcore,
+   ni ocgcore sabe que existe una interfaz. El día que hagas tu propio
+   juego, escribes otro adaptador que emita estos mismos eventos y toda
+   la capa visual se reutiliza sin tocar una línea.
+
+   Eventos emitidos:
+     turn   {player, turn}          phase  {phase}
+     draw   {player, cards[]}       move   {uid, from, to}
+     summon {uid, kind}             flip   {uid}
+     chain  {uid, code, link}       attack {uid, targetUid}
+     damage {player, amount}        lp     {player, value}
+     win    {player, reason}        prompt {kind, msg}
+   ════════════════════════════════════════════════════════════════════ */
+
+const LOC = { DECK:1, HAND:2, MZONE:4, SZONE:8, GRAVE:16, REMOVED:32,
+                     EXTRA:64, OVERLAY:128, FZONE:256, PZONE:512 };
+const POS = { FACEUP_ATTACK:1, FACEDOWN_ATTACK:2, FACEUP_DEFENSE:4,
+                     FACEDOWN_DEFENSE:8 };
+const SLOTTED = new Set([LOC.MZONE, LOC.SZONE, LOC.FZONE, LOC.PZONE]);
+// OJO: las posiciones son máscaras de bits. Una M/T colocada llega como
+// FACEDOWN (0x0a), que no es igual a FACEDOWN_DEFENSE — comparar por
+// igualdad hacía que las cartas tapadas del rival se vieran boca arriba.
+const isFaceDown = p => !!(p & 0x0a);
+const isDefense  = p => !!(p & 0x0c);
+
+class GoatDuel {
+  constructor({ lib, X, cardDb, scriptReader, onEvent }){
+    this.lib = lib; this.X = X;
+    this.cardDb = cardDb; this.scriptReader = scriptReader;
+    this.onEvent = onEvent ?? (()=>{});
+    this.handle = null;
+    this.uid = 0;
+    this.cards = new Map();          // uid -> {uid, code, position, controller, location, sequence}
+    this.zones = { 0:this.emptySide(), 1:this.emptySide() };
+    this.lp = { 0:8000, 1:8000 };
+    this.turnPlayer = 0; this.turnCount = 0; this.phase = 0;
+    this.pending = null;             // pregunta del core esperando respuesta
+    this.desyncs = 0;                // veces que el espejo no cuadró con el core
+    this.cadena = [];                // eslabones vivos: {code, controller, uid}
+    this.ataqueActual = null;         // {attackerUid,targetUid}: utile alla IA nelle finestre di risposta
+    this.ultimaBatalla = null;         // contesto post-danno per effetti opzionali come D.D. Warrior Lady
+    this.deckBanishes = new Map();     // controller:code -> quante copie rimosse direttamente dal Deck nella catena
+    this.finished = false;
+  }
+  emptySide(){
+    /* La zona de M/T tiene SEIS huecos, no cinco: con las reglas de 2005 el
+       Field Spell no vive en FZONE, vive en el puesto 5 de la propia zona de
+       magias y trampas. Con cinco huecos, un Field Spell activado se salía
+       del array y la vista lo pintaba en la esquina del tablero. */
+    return { [LOC.DECK]:[], [LOC.HAND]:[], [LOC.GRAVE]:[], [LOC.REMOVED]:[],
+             [LOC.EXTRA]:[], [LOC.MZONE]:new Array(5).fill(null),
+             [LOC.SZONE]:new Array(6).fill(null), [LOC.FZONE]:new Array(1).fill(null) };
+  }
+  emit(t, data){ this.onEvent({ t, ...data }); }
+
+  // ── construcción ────────────────────────────────────────────────
+  async create({ deck0, deck1, extra0=[], extra1=[], seed=[1n,2n,3n,4n], lp=8000 }){
+    const { OcgDuelMode, OcgLocation, OcgPosition } = this.X;
+    this.handle = await this.lib.createDuel({
+      flags: OcgDuelMode.MODE_GOAT, seed,
+      team1:{ startingLP:lp, startingDrawCount:5, drawCountPerTurn:1 },
+      team2:{ startingLP:lp, startingDrawCount:5, drawCountPerTurn:1 },
+      cardReader: code => this.cardDb.get(code) ?? null,
+      scriptReader: this.scriptReader,
+      errorHandler: (type, text) => this.emit("coreError", { type, text:String(text) }),
+    });
+    if(!this.handle) throw new Error("ocgcore: createDuel devolvió null");
+    // el core no carga sus librerías solo; constant y utility arrastran el resto
+    for(const name of ["constant.lua","utility.lua"])
+      await this.lib.loadScript(this.handle, name, this.scriptReader(name));
+
+    for(const [team, main, ex] of [[0,deck0,extra0],[1,deck1,extra1]]){
+      for(const code of main)
+        await this.lib.duelNewCard(this.handle,{ team, duelist:0, code, controller:team,
+          location:OcgLocation.DECK, sequence:0, position:OcgPosition.FACEDOWN_DEFENSE });
+      for(const code of ex)
+        await this.lib.duelNewCard(this.handle,{ team, duelist:0, code, controller:team,
+          location:OcgLocation.EXTRA, sequence:0, position:OcgPosition.FACEDOWN_DEFENSE });
+    }
+    // espejo local del estado: el core no nos dice qué hay en el deck
+    for(const [team, main, ex] of [[0,deck0,extra0],[1,deck1,extra1]]){
+      main.forEach(code => this.zones[team][LOC.DECK].push(this.newCard(code, team, LOC.DECK)));
+      ex.forEach(code   => this.zones[team][LOC.EXTRA].push(this.newCard(code, team, LOC.EXTRA)));
+    }
+    this.lp[0]=this.lp[1]=lp;
+    await this.lib.startDuel(this.handle);
+    this.emit("ready", { lp });
+  }
+  newCard(code, controller, location){
+    const c = { uid:++this.uid, code, controller, location, sequence:0,
+                position:POS.FACEDOWN_DEFENSE, knownTo:new Set([controller]) };
+    this.cards.set(c.uid, c); return c;
+  }
+
+  // ── seguimiento de posiciones ───────────────────────────────────
+  // El core identifica cartas por (controlador, zona, índice), no por id.
+  // Mantenemos el espejo para poder dar a cada carta un uid estable que
+  // la vista pueda animar de un sitio a otro.
+  at(controller, location, sequence){
+    return this.zones[controller]?.[location]?.[sequence] ?? null;
+  }
+  /* El core identifica cartas por (controlador, zona, índice). Si nuestro
+     espejo se desincroniza aunque sea un puesto, devolveríamos la carta
+     equivocada — y eso hacía que jugaras una carta distinta a la que
+     arrastrabas. Cuando el mensaje trae el código, lo verificamos y, si no
+     cuadra, buscamos por código dentro de la misma zona. */
+  resolve(loc, code){
+    const z = this.zones[loc.controller]?.[loc.location];
+    if(!z) return null;
+    const direct = z[loc.sequence] ?? null;
+    const want = code ?? loc.code;
+    if(!want || (direct && direct.code === want)) return direct;
+    const byCode = z.find(c => c && c.code === want);
+    if(byCode){
+      this.desyncs++;
+      this.emit("desync",{
+        controller:loc.controller, location:loc.location,
+        requestedSequence:loc.sequence, wantedCode:want,
+        directCode:direct?.code ?? null, resolvedSequence:byCode.sequence
+      });
+      return byCode;
+    }
+    return direct;
+  }
+  remove(card){
+    const z = this.zones[card.controller][card.location];
+    if(!z) return;
+    if(SLOTTED.has(card.location)){ const i=z.indexOf(card); if(i>=0) z[i]=null; }
+    else { const i=z.indexOf(card); if(i>=0) z.splice(i,1); }
+  }
+  insert(card, controller, location, sequence){
+    card.controller = controller; card.location = location; card.sequence = sequence;
+    const z = this.zones[controller][location];
+    if(!z) return;
+    if(SLOTTED.has(location)) z[sequence] = card;
+    else if(sequence >= 0 && sequence <= z.length) z.splice(sequence, 0, card);
+    else z.push(card);
+    this.reindex(controller, location);
+  }
+  reindex(controller, location){
+    const z = this.zones[controller][location];
+    if(!z || SLOTTED.has(location)) return;
+    z.forEach((c,i)=>{ if(c) c.sequence = i; });
+  }
+
+  // ── bucle principal ─────────────────────────────────────────────
+  async run(){
+    const { OcgProcessResult } = this.X;
+    while(!this.finished){
+      const status = await this.lib.duelProcess(this.handle);
+      for(const m of this.lib.duelGetMessage(this.handle)) this.handle_(m);
+      if(status === OcgProcessResult.END){ this.finished = true; this.emit("end",{}); break; }
+      if(status === OcgProcessResult.WAITING) return this.pending;   // turno de decidir
+    }
+    return null;
+  }
+  respond(response){
+    this.lib.duelSetResponse(this.handle, response);
+    this.pending = null;
+  }
+
+  handle_(m){
+    const T = this.X.OcgMessageType;
+    switch(m.type){
+      case T.NEW_TURN:
+        this.turnPlayer = m.player; this.turnCount++;
+        this.emit("turn",{ player:m.player, turn:this.turnCount }); break;
+      case T.NEW_PHASE:
+        this.phase = m.phase; this.ataqueActual=null; this.emit("phase",{ phase:m.phase }); break;
+
+      case T.DRAW: {
+        const drawn = [];
+        for(const d of (m.drawn ?? [])){
+          const code = d.code ?? d;
+          const deck = this.zones[m.player][LOC.DECK];
+          // el core roba de arriba; nuestro espejo no conoce el orden real,
+          // así que reasignamos el código a la carta que sacamos
+          const card = deck.pop() ?? this.newCard(code, m.player, LOC.DECK);
+          this.remove(card); card.code = code;
+          this.insert(card, m.player, LOC.HAND, this.zones[m.player][LOC.HAND].length);
+          card.position = POS.FACEUP_ATTACK;
+          drawn.push(card);
+        }
+        this.emit("draw",{ player:m.player, cards:drawn }); break;
+      }
+      case T.MOVE: {
+        const from = m.from, to = m.to;
+        let card = this.resolve(from, m.card);
+        if(!card){ // aparición no rastreada (fichas, cartas del deck rival…)
+          card = this.newCard(m.card, to.controller, to.location);
+        } else this.remove(card);
+        card.code = m.card || card.code;
+        const prev = { controller:from.controller, location:from.location,
+                       sequence:from.sequence, position:card.position };
+        this.insert(card, to.controller, to.location, to.sequence);
+        card.position = to.position ?? card.position;
+        /* Memoria lecita: una carta pubblica o esplicitamente rivelata resta
+           conosciuta anche se poi viene settata. Se torna nel Deck/Extra e
+           viene nascosta, l'avversario perde invece l'identità della singola copia. */
+        card.knownTo ??= new Set([card.controller]);
+        if(to.location===LOC.DECK || to.location===LOC.EXTRA){
+          card.knownTo = new Set([to.controller]);
+        } else if(to.location===LOC.GRAVE || to.location===LOC.REMOVED ||
+                  ((to.location===LOC.MZONE || to.location===LOC.SZONE) && !isFaceDown(card.position))){
+          card.knownTo.add(0); card.knownTo.add(1);
+        }
+        this.reindex(from.controller, from.location);
+        if(from.location===LOC.DECK && to.location===LOC.REMOVED && card.code){
+          const k=`${to.controller}:${card.code}`;
+          this.deckBanishes.set(k,(this.deckBanishes.get(k)??0)+1);
+        }
+        this.emit("move",{ uid:card.uid, code:card.code, from:prev,
+          to:{ controller:to.controller, location:to.location, sequence:to.sequence,
+               position:card.position, faceDown:isFaceDown(card.position),
+               defense:isDefense(card.position) } });
+        break;
+      }
+      case T.POS_CHANGE: {
+        const card = this.resolve(m, m.code);
+        if(card){ card.position = m.position;
+          this.emit("pos",{ uid:card.uid, faceDown:isFaceDown(m.position),
+                            defense:isDefense(m.position) }); }
+        break;
+      }
+      case T.SET: this.emit("set",{ code:m.code, controller:m.controller,
+                    location:m.location, sequence:m.sequence }); break;
+      case T.SUMMONING:
+      case T.SPSUMMONING:
+      case T.FLIPSUMMONING: {
+        const card = this.resolve(m, m.code);
+        // el core no envía POS_CHANGE en una invocación por volteo: la
+        // posición nueva viaja dentro de este mismo mensaje
+        if(card && m.position != null) card.position = m.position;
+        const kind = m.type===T.SUMMONING ? "normal"
+                   : m.type===T.SPSUMMONING ? "special" : "flip";
+        this.emit("summon",{ uid:card?.uid, code:m.code, kind,
+                             faceDown:isFaceDown(card?.position ?? 0),
+                             defense:isDefense(card?.position ?? 0) }); break;
+      }
+      case T.CHAINING: {
+        const card = this.resolve(m, m.code);
+        /* Quién ha puesto cada eslabón. Hace falta para que la IA no se
+           encadene a sí misma: negaba su propio Trap Dustshoot con Solemn
+           Judgment y pagaba media vida por nada. */
+        this.cadena.push({ code:m.code, controller:m.controller, uid:card?.uid ?? null });
+        this.emit("chain",{ uid:card?.uid, code:m.code, link:m.chain_size,
+                            controller:m.controller }); break;
+      }
+      case T.BATTLE: {
+        const a=this.at(m.card.controller,m.card.location,m.card.sequence);
+        const t=m.target?this.at(m.target.controller,m.target.location,m.target.sequence):null;
+        this.ultimaBatalla={
+          attackerUid:a?.uid ?? null, targetUid:t?.uid ?? null,
+          attackerDestroyed:!!m.card.destroyed,
+          targetDestroyed:!!m.target?.destroyed
+        };
+        this.ataqueActual=null;
+        /* El mensaje trae quién muere y con cuánto: con eso se puede medir
+           si la IA ataca bien o se suicida (ver analizar.mjs). */
+        this.emit("battle",{ uid:a?.uid, targetUid:t?.uid ?? null,
+          atacante:{ atk:m.card.attack, def:m.card.defense, muere:!!m.card.destroyed,
+                     controller:m.card.controller },
+          objetivo: m.target ? { atk:m.target.attack, def:m.target.defense,
+                     muere:!!m.target.destroyed, controller:m.target.controller } : null });
+        break;
+      }
+      case T.ATTACK_DISABLED: this.ataqueActual=null; this.emit("attackCancelled",{}); break;
+      case T.SUMMONED: case T.SPSUMMONED: case T.FLIPSUMMONED:
+        this.emit("summoned",{}); break;
+      case T.CHAIN_SOLVED: this.emit("chainSolved",{ link:m.chain_size }); break;
+      case T.CHAIN_END: {
+        if(this.deckBanishes.size){
+          const removals=[...this.deckBanishes.entries()].map(([k,count])=>{
+            const [controller,code]=k.split(":").map(Number);
+            return {controller,code,count};
+          });
+          this.emit("deckBanishSummary",{removals});
+          this.deckBanishes.clear();
+        }
+        this.cadena.length=0; this.emit("chainEnd",{}); break;
+      }
+      case T.ATTACK: {
+        const a = this.at(m.card.controller, m.card.location, m.card.sequence);
+        const t = m.target ? this.at(m.target.controller, m.target.location, m.target.sequence) : null;
+        this.ataqueActual={ attackerUid:a?.uid ?? null, targetUid:t?.uid ?? null };
+        this.emit("attack",{ uid:a?.uid, targetUid:t?.uid ?? null }); break;
+      }
+      case T.DAMAGE:
+        this.lp[m.player] = Math.max(0, this.lp[m.player] - m.amount);
+        this.emit("damage",{ player:m.player, amount:m.amount, lp:this.lp[m.player] }); break;
+      case T.RECOVER:
+        this.lp[m.player] += m.amount;
+        this.emit("recover",{ player:m.player, amount:m.amount, lp:this.lp[m.player] }); break;
+      case T.PAY_LPCOST:
+        this.lp[m.player] = Math.max(0, this.lp[m.player] - m.amount);
+        this.emit("damage",{ player:m.player, amount:m.amount, lp:this.lp[m.player], cost:true }); break;
+      case T.LPUPDATE:
+        this.lp[m.player] = m.lp; this.emit("lp",{ player:m.player, value:m.lp }); break;
+      case T.WIN:
+        this.finished = true; this.emit("win",{ player:m.player, reason:m.reason }); break;
+      case T.SHUFFLE_SET_CARD: {
+        /* Il protocollo NON descrive una normale serie di MOVE.
+           Per ogni carta manda prima la posizione originale e poi quella
+           risultante; una locazione finale a 0 significa "nessun cambio".
+           EDOPro mantiene quindi la carta nello slot originale in quel caso.
+           Il vecchio mirror invece svuotava prima tutti gli slot e poi
+           reinseriva solo le destinazioni non-zero: con una sola carta
+           coperta (caso tipico di Cyber Jar) la carta spariva dalla vista
+           pur restando correttamente nel core.
+
+           Replichiamo la semantica del client ufficiale: lavoriamo in-place
+           e, quando una carta cambia sequenza, scambiamo i due occupanti. */
+        const moves=(m.cards??[]).map(x=>({
+          x,
+          card:this.at(x.from.controller,x.from.location,x.from.sequence)
+        }));
+        for(const {x,card} of moves){
+          if(!card) continue;
+          const to=x.to;
+          if(!to || !to.location) continue; // 0 = resta esattamente dov'è
+          const z=this.zones[to.controller]?.[to.location];
+          if(!z || !SLOTTED.has(to.location)) continue;
+
+          const oldController=card.controller;
+          const oldLocation=card.location;
+          const oldSequence=card.sequence;
+          const dst=z[to.sequence] ?? null;
+
+          if(oldController===to.controller && oldLocation===to.location){
+            const src=this.zones[oldController][oldLocation];
+            src[to.sequence]=card;
+            src[oldSequence]=dst;
+            if(dst) dst.sequence=oldSequence;
+          } else {
+            const src=this.zones[oldController]?.[oldLocation];
+            if(src) src[oldSequence]=dst;
+            if(dst){
+              dst.controller=oldController;
+              dst.location=oldLocation;
+              dst.sequence=oldSequence;
+            }
+            z[to.sequence]=card;
+          }
+          card.controller=to.controller;
+          card.location=to.location;
+          card.sequence=to.sequence;
+          card.position=to.position ?? card.position;
+        }
+        this.emit("shuffleSet",{ location:m.location, count:moves.filter(x=>x.card).length });
+        break;
+      }
+      case T.SHUFFLE_DECK: this.emit("shuffle",{ player:m.player }); break;
+      /* Delinquent Duo, Graceful Charity y los descartes al azar hacen que el
+         core baraje la mano. Si no reordenamos igual, nuestro espejo queda
+         desfasado para siempre: era la causa de jugar la carta equivocada. */
+      case T.SHUFFLE_HAND:
+      case T.SHUFFLE_EXTRA: {
+        const loc = m.type===T.SHUFFLE_HAND ? LOC.HAND : LOC.EXTRA;
+        const zone = this.zones[m.player][loc];
+        const pool = [...zone];
+        const nuevo = [];
+        for(const code of (m.cards ?? [])){
+          let i = pool.findIndex(c => c && c.code === code);
+          if(i < 0) i = pool.findIndex(c => c);          // no debería pasar
+          if(i >= 0) nuevo.push(pool.splice(i,1)[0]);
+        }
+        for(const resto of pool) if(resto) nuevo.push(resto);
+        zone.length = 0; zone.push(...nuevo);
+        this.reindex(m.player, loc);
+        this.emit("reorder",{ player:m.player, location:loc });
+        break;
+      }
+      /* El motor avisa de qué cartas se enseñan (Trap Dustshoot, Confiscation,
+         Mind Crush, mirar la cima del deck…). Antes se ignoraba y por eso la
+         mano del rival seguía tapada mientras te pedía elegir de una lista.
+         Al revelarse dejan de ser secretas: se les fija el código. */
+      case T.CONFIRM_CARDS: {
+        const vistas=[];
+        for(const c of (m.cards ?? [])){
+          /* OJO: del DECK ni se pregunta. Nuestro orden del mazo es ficticio
+             —el motor baraja por su cuenta— así que buscar ahí una carta
+             concreta siempre "repara" y disparaba el contador de
+             desincronizaciones: 30 por partida de puro ruido, tapando las
+             de verdad. Además, fijar el código ahí pisaría otra carta. */
+          if(c.location === LOC.DECK || c.location === LOC.EXTRA) continue;
+          const card = this.resolve(c, c.code);
+          if(!card) continue;
+          if(c.code) card.code = c.code;
+          card.knownTo ??= new Set([card.controller]);
+          card.knownTo.add(m.player);   // chi ha visto la carta può ricordarla
+          vistas.push(card);
+        }
+        this.emit("revelar", { player:m.player, uids:vistas.map(c=>c.uid),
+                               codes:vistas.map(c=>c.code),
+                               location: m.cards?.[0]?.location ?? 0 });
+        break;
+      }
+      /* El Damage Step no llega como fase: llega con sus propios avisos.
+         Sin esto no había forma de saber si una cadena era en la
+         declaración de ataque o ya dentro del cálculo de daño. */
+      case T.DAMAGE_STEP_START: this.emit("damageStep",{ on:true }); break;
+      case T.DAMAGE_STEP_END:   this.emit("damageStep",{ on:false }); break;
+      case T.RETRY: this.emit("retry",{}); break;
+      default:
+        if(this.isQuestion(m.type)){ this.pending = m; this.emit("prompt",{ msg:m }); }
+    }
+  }
+  isQuestion(t){
+    const T = this.X.OcgMessageType;
+    return [T.SELECT_IDLECMD,T.SELECT_BATTLECMD,T.SELECT_CHAIN,T.SELECT_EFFECTYN,
+            T.SELECT_YESNO,T.SELECT_OPTION,T.SELECT_CARD,T.SELECT_UNSELECT_CARD,
+            T.SELECT_PLACE,T.SELECT_DISFIELD,T.SELECT_POSITION,T.SELECT_TRIBUTE,
+            T.SELECT_SUM,T.SELECT_COUNTER,T.SORT_CARD,T.ANNOUNCE_RACE,
+            T.ANNOUNCE_ATTRIB,T.ANNOUNCE_NUMBER,T.ANNOUNCE_CARD].includes(t);
+  }
+}
+
+return {GoatDuel};
+})();
+const {makeAutoPlayer} = (()=>{
+/* Jugador automático mínimo, compartido por la prueba y por la IA rival. */
+function makeAutoPlayer(X){
+  const { OcgMessageType:T, OcgResponseType:R, OcgLocation,
+          SelectIdleCMDAction:IA, SelectBattleCMDAction:BA, OcgPosition } = X;
+  return function decide(m, attempt=0){
+    switch(m.type){
+      case T.SELECT_IDLECMD: {
+        const plan=[];
+        if(m.summons?.length)      plan.push({action:IA.SELECT_SUMMON,     index:0});
+        if(m.activates?.length)    plan.push({action:IA.SELECT_ACTIVATE,   index:0});
+        if(m.spell_sets?.length)   plan.push({action:IA.SELECT_SPELL_SET,  index:0});
+        if(m.monster_sets?.length) plan.push({action:IA.SELECT_MONSTER_SET,index:0});
+        plan.push({action: m.to_bp ? IA.TO_BP : IA.TO_EP, index:null});
+        return { type:R.SELECT_IDLECMD, ...plan[Math.min(attempt, plan.length-1)] };
+      }
+      case T.SELECT_BATTLECMD:
+        if(m.attacks?.length && attempt < m.attacks.length)
+          return { type:R.SELECT_BATTLECMD, action:BA.SELECT_BATTLE, index:attempt };
+        return { type:R.SELECT_BATTLECMD,
+                 action: m.to_m2 ? BA.TO_M2 : BA.TO_EP, index:null };
+      case T.SELECT_CHAIN: {
+        const N=m.selects?.length??0;
+        if(m.forced && N) return { type:R.SELECT_CHAIN, index:attempt%N };
+        if(attempt>0 && N) return { type:R.SELECT_CHAIN, index:(attempt-1)%N };
+        return { type:R.SELECT_CHAIN, index:null };
+      }
+      case T.SELECT_EFFECTYN: return { type:R.SELECT_EFFECTYN, yes: attempt===0 };
+      case T.SELECT_YESNO:    return { type:R.SELECT_YESNO,    yes: attempt===0 };
+      case T.SELECT_OPTION:   return { type:R.SELECT_OPTION,   index: attempt%(m.options?.length||1) };
+      case T.SELECT_POSITION: {
+        const opts=[OcgPosition.FACEUP_ATTACK,OcgPosition.FACEUP_DEFENSE,
+                    OcgPosition.FACEDOWN_DEFENSE].filter(p=>m.positions & p);
+        return { type:R.SELECT_POSITION, position: opts[attempt%Math.max(1,opts.length)]
+                 ?? OcgPosition.FACEUP_ATTACK };
+      }
+      case T.SELECT_PLACE:
+      case T.SELECT_DISFIELD: {
+        // el mask es relativo al jugador preguntado: bytes 0-1 propios, 2-3 rivales
+        const self=m.player, foe=1-m.player, mask=m.field_mask>>>0, places=[];
+        for(const [byte,player,location] of
+            [[0,self,OcgLocation.MZONE],[1,self,OcgLocation.SZONE],
+             [2,foe, OcgLocation.MZONE],[3,foe, OcgLocation.SZONE]]){
+          const b=(mask>>>(byte*8))&0xff;
+          for(let seq=0;seq<5;seq++) if(!((b>>>seq)&1)) places.push({player,location,sequence:seq});
+        }
+        const n=Math.max(1,m.count??1);
+        const off=attempt%Math.max(1,places.length-n+1);
+        return { type: m.type===T.SELECT_PLACE ? R.SELECT_PLACE : R.SELECT_DISFIELD,
+                 places: places.slice(off, off+n) };
+      }
+      case T.SELECT_UNSELECT_CARD: {
+        const N=m.select_cards?.length??0;
+        if(m.can_finish && attempt>=N) return { type:R.SELECT_UNSELECT_CARD, index:null };
+        return { type:R.SELECT_UNSELECT_CARD, index: N ? attempt%N : null };
+      }
+      case T.SELECT_CARD:
+      case T.SELECT_TRIBUTE: {
+        const N=m.selects?.length??0;
+        if(!N) return { type:R.SELECT_CARD, indicies:null };
+        const min=Math.max(1,m.min??1), max=Math.min(m.max??min, N);
+        const count=Math.min(Math.max(min,1), Math.max(max,1));
+        const window=Math.max(1, N-count+1);
+        if(attempt>=window && m.can_cancel) return { type:R.SELECT_CARD, indicies:null };
+        const start=attempt%window;
+        return { type: m.type===T.SELECT_TRIBUTE ? R.SELECT_TRIBUTE : R.SELECT_CARD,
+                 indicies: Array.from({length:count},(_,i)=>start+i) };
+      }
+      case T.SORT_CARD: return { type:R.SORT_CARD, order:null };
+      case T.ANNOUNCE_RACE: {
+        const bits=[]; const a=BigInt(m.available);
+        for(let i=0n;i<64n;i++) if((a>>i)&1n) bits.push(1n<<i);
+        return { type:R.ANNOUNCE_RACE, races: bits.slice(attempt, attempt+(m.count??1)) };
+      }
+      case T.ANNOUNCE_ATTRIB: {
+        const bits=[]; for(let i=0;i<32;i++) if((m.available>>i)&1) bits.push(1<<i);
+        return { type:R.ANNOUNCE_ATTRIB, attributes: bits.slice(attempt, attempt+(m.count??1)) };
+      }
+      case T.ANNOUNCE_NUMBER: return { type:R.ANNOUNCE_NUMBER, value: attempt };
+      case T.ANNOUNCE_CARD:
+        // último recurso: el cerebro y la interfaz lo resuelven antes
+        return { type:R.ANNOUNCE_CARD, card: 55144522 };
+      default: return null;
+    }
+  };
+}
+
+return {makeAutoPlayer};
+})();
+const {makeTrivialResolver} = (()=>{
+/* ════════════════════════════════════════════════════════════════
+   Decisiones sin elección real → se resuelven solas.
+
+   El core abre ventana de respuesta en cada timing, y avisa de cada
+   efecto obligatorio, aunque el jugador no tenga NADA que decidir.
+   Preguntar en esos casos es lo que hacía que el duelo pareciera
+   colgado. Master Duel, Duel Links y EDOPro hacen justo esto:
+   si solo hay un camino legal, lo toman sin preguntar.
+   ════════════════════════════════════════════════════════════════ */
+function makeTrivialResolver(X){
+  const T=X.OcgMessageType, R=X.OcgResponseType;
+  return function trivial(m){
+    switch(m.type){
+      case T.SELECT_CHAIN: {
+        const n = m.selects?.length ?? 0;
+        // nada que encadenar: la cadena se resuelve sola
+        if(n === 0) return { type:R.SELECT_CHAIN, index:null };
+        // obligatorio y con un solo efecto posible: no hay decisión
+        if(m.forced && n === 1) return { type:R.SELECT_CHAIN, index:0 };
+        return null;
+      }
+      case T.SELECT_OPTION:
+        return (m.options?.length ?? 0) <= 1 ? { type:R.SELECT_OPTION, index:0 } : null;
+      case T.SELECT_POSITION: {
+        const bits=[1,2,4,8].filter(b=>m.positions & b);
+        return bits.length<=1 ? { type:R.SELECT_POSITION, position:bits[0] ?? 1 } : null;
+      }
+      case T.SELECT_CARD: case T.SELECT_TRIBUTE: {
+        const n=m.selects?.length ?? 0, min=m.min??1, max=m.max??min;
+        // hay que coger exactamente todas las que hay: no hay elección
+        if(n>0 && min===max && min===n)
+          return { type: m.type===T.SELECT_TRIBUTE?R.SELECT_TRIBUTE:R.SELECT_CARD,
+                   indicies: Array.from({length:n},(_,i)=>i) };
+        return null;
+      }
+      case T.SELECT_UNSELECT_CARD: {
+        const n=m.select_cards?.length ?? 0;
+        if(n===1 && !m.can_finish) return { type:R.SELECT_UNSELECT_CARD, index:0 };
+        if(n===0 && m.can_finish)  return { type:R.SELECT_UNSELECT_CARD, index:null };
+        return null;
+      }
+      default: return null;
+    }
+  };
+}
+
+return {makeTrivialResolver};
+})();
+const {crearCerebro, NIVELES} = (()=>{
+/* ══════════════════════════════════════════════════════════════════
+   CONOCIMIENTO DE CARTAS — indexado por NOMBRE, no por passcode.
+
+   Clave del diseño: añadir un mazo nuevo debe ser añadir filas aquí,
+   nunca escribir código. WindBot, la IA de EDOPro, hace lo contrario
+   (un "executor" programado por mazo) y por eso solo juega bien los
+   mazos que alguien programó a mano. Con 20+ mazos por delante, esto
+   tiene que ser una tabla.
+   ══════════════════════════════════════════════════════════════════ */
+
+// El nombre canónico ignora las variantes: "Scapegoat (GOAT)" → "Scapegoat"
+const canon = n => String(n||"").replace(/\s*\((GOAT|Pre-errata|Anime)\)\s*$/i,"").trim();
+
+/* rol: para qué sirve · valor: cuánto duele perderla (en "cartas")
+   cuando: política de uso · notas: por qué (para el log de la IA) */
+const CARTAS = {
+  // ── Motores de ventaja ──────────────────────────────────────────
+  "Pot of Greed":        { rol:"draw", valor:2.0, cuando:"siempre" },
+  "Graceful Charity":    { rol:"draw", valor:2.0, cuando:"conDescarteBueno",
+                           nota:"Guardarla hasta tener Sinister Serpent u otro descarte gratis" },
+  "Delinquent Duo":      { rol:"handRip", valor:1.8, cuando:"sinSerpentRival",
+                           nota:"Si el rival tiene Sinister Serpent en mano, se neutraliza" },
+  "Card Destruction":    { rol:"draw", valor:1.2, cuando:"conManoMala" },
+
+  // ── Remoción puntual ────────────────────────────────────────────
+  "Smashing Ground":     { rol:"removal", valor:1.0, cuando:"siHayAmenaza" },
+  "Nobleman of Crossout":{ rol:"removal", valor:1.2, cuando:"contraBocaAbajo",
+                           nota:"Solo contra monstruos colocados; desterrar mata a los flip" },
+  "Ring of Destruction": { rol:"removal", valor:1.6, cuando:"amenazaGrande", rapida:true,
+                           nota:"No es remoción normal: guardarla para lo gordo o para rematar" },
+  "Exiled Force":        { rol:"removal", valor:1.0, cuando:"siHayAmenaza" },
+  "Tribe-Infecting Virus":{ rol:"removal", valor:1.2, cuando:"conDescarteBarato" },
+  "Chaos Sorcerer":      { rol:"removal", valor:1.6, cuando:"siHayAmenaza", noAtacaTrasEfecto:true },
+  "D.D. Warrior Lady":   { rol:"trade", valor:1.0 },
+  "Sakuretsu Armor":     { rol:"trapRemoval", valor:0.9, reactiva:true },
+  "Mirror Force":        { rol:"trapMass", valor:1.6, reactiva:true },
+  "Torrential Tribute":  { rol:"trapMass", valor:1.6, reactiva:true,
+                           nota:"Castiga al que invoca tras haber gastado remoción" },
+  "Solemn Judgment":     { rol:"counter", valor:1.4, reactiva:true, costeLP:0.5 },
+
+  // ── Remoción masiva y de magias ─────────────────────────────────
+  "Heavy Storm":         { rol:"massRemoval", valor:1.8, cuando:"jugadaDePoder",
+                           nota:"Solo cuando prepara una jugada fuerte, no para limpiar por limpiar" },
+  "Mystical Space Typhoon":{ rol:"spellRemoval", valor:1.0, cuando:"contraEquipoOReanimacion",
+                           rapida:true,
+                           nota:"Guardarla para Snatch Steal, Premature Burial o Call of the Haunted" },
+  "Dust Tornado":        { rol:"spellRemoval", valor:1.0, reactiva:true },
+
+  // ── Control y tempo ─────────────────────────────────────────────
+  "Scapegoat":           { rol:"stall", valor:1.2, rapida:true, restringeInvocacion:true,
+                           nota:"No usarla en tu turno: bloquea tu invocación. Encadenar en End Phase rival" },
+  "Book of Moon":        { rol:"trick", valor:1.1, rapida:true,
+                           nota:"Corta ataques, apaga efectos y prepara Nobleman" },
+  "Tsukuyomi":           { rol:"trick", valor:1.4,
+                           nota:"Reutiliza tus flip y desactiva monstruos rivales" },
+  "Thousand-Eyes Restrict":{ rol:"lock", valor:2.0, cuando:"conObjetivoBueno",
+                           nota:"Sin un monstruo rival fuerte que absorber, no compensa" },
+  "Metamorphosis":       { rol:"fusion", valor:1.4, cuando:"conObjetivoBueno" },
+
+  // ── Reanimación y robo ──────────────────────────────────────────
+  "Premature Burial":    { rol:"revival", valor:1.3, costeLP:800, vulnerable:true },
+  "Call of the Haunted": { rol:"revival", valor:1.3, vulnerable:true,
+                           nota:"Mejor de forma agresiva; en defensa el rival la responde" },
+  "Snatch Steal":        { rol:"equipSteal", valor:1.6, vulnerable:true },
+
+  // ── Monstruos con función ───────────────────────────────────────
+  "Sinister Serpent":    { rol:"recurso", valor:1.5, noColocar:true,
+                           nota:"Vale más en la mano: protege de Delinquent Duo y alimenta descartes" },
+  "Sangan":              { rol:"floater", valor:1.2, noColocar:true,
+                           nota:"Colocado muere a Nobleman; se usa atacando" },
+  "Mystic Tomato":       { rol:"floater", valor:1.1 },
+  "Magician of Faith":   { rol:"flip", valor:1.4, colocarPreferente:true },
+  "Dekoichi the Battlechanted Locomotive":{ rol:"flip", valor:1.2, colocarPreferente:true },
+  "Night Assailant":     { rol:"flip", valor:1.1, colocarPreferente:true },
+  "Asura Priest":        { rol:"beater", valor:1.3, atacaTodos:true },
+  "Airknight Parshath":  { rol:"beater", valor:1.6, perfora:true, robaAlGolpear:true },
+  "Breaker the Magical Warrior":{ rol:"beater", valor:1.4, rompeBackrow:true },
+  "Black Luster Soldier - Envoy of the Beginning":{ rol:"bomba", valor:2.2 },
+};
+
+/* Cuando una carta no está en la tabla, se deduce del propio dato de
+   carta. Así el motor de IA nunca se queda mudo con un mazo nuevo. */
+function conocer(nombre, datos){
+  const k = CARTAS[canon(nombre)];
+  if(k) return k;
+  const t = datos?.type ?? 0;
+  if(t & 0x1){        // monstruo
+    const atk = datos.attack ?? 0;
+    return { rol: atk>=1900 ? "beater" : atk>=1500 ? "beater" : "chatarra",
+             valor: atk>=2400 ? 1.6 : atk>=1700 ? 1.1 : 0.8, deducido:true };
+  }
+  if(t & 0x4) return { rol:"trapRemoval", valor:1.0, reactiva:true, deducido:true };
+  if(t & 0x2) return { rol:"spell", valor:1.0, deducido:true };
+  return { rol:"desconocido", valor:1.0, deducido:true };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   VISTA LEGAL DEL BOT — juega limpio.
+
+   La IA corre en el mismo proceso que tú, así que técnicamente podría
+   leerte la mano. Este módulo es la frontera: recorta el estado a lo
+   que un jugador honesto ve desde su silla. Si algún día quieres un
+   bot tramposo, se cambia aquí y en ningún otro sitio.
+   ══════════════════════════════════════════════════════════════════ */
+const L = { DECK:1, HAND:2, MZONE:4, SZONE:8, GRAVE:16, REMOVED:32, EXTRA:64 };
+const bocaAbajo = p => !!(p & 0x0a);
+
+function vistaDe(duel, yo, db, names){
+  const rival = 1-yo;
+  const carta = (c, oculta) => {
+    if(!c) return null;
+    const conocida = !oculta || c.controller===yo || c.knownTo?.has?.(yo);
+    return {
+      uid:c.uid, code: conocida ? c.code : null,
+      nombre: conocida ? (names[c.code]?.name ?? null) : null,
+      datos: conocida ? (db.get(c.code) ?? null) : null,
+      pos:c.position, bocaAbajo:bocaAbajo(c.position),
+      defensa: !!(c.position & 0x0c), mia: c.controller===yo,
+      conocida, sec:c.sequence,
+    };
+  };
+  const lista = (p, loc, oculta=false) =>
+    (duel.zones[p][loc] ?? []).filter(Boolean).map(c=>carta(c,oculta));
+  const campo = (p, loc) => (duel.zones[p][loc] ?? [])
+    .map(c => c ? carta(c, bocaAbajo(c.position) && c.controller!==yo) : null);
+
+  return {
+    yo, rival,
+    lp: { mio: duel.lp[yo], rival: duel.lp[rival] },
+    turnoMio: duel.turnPlayer===yo,
+    turno: duel.turnCount,
+    fase: duel.phase,
+    mano:        lista(yo, L.HAND),
+    manoRival:   { cuantas: (duel.zones[rival][L.HAND]??[]).length },  // solo el número
+    monstruos:   campo(yo, L.MZONE).filter(Boolean),
+    monstruosRival: campo(rival, L.MZONE).filter(Boolean),
+    backrow:     campo(yo, L.SZONE).filter(Boolean),
+    backrowRival:campo(rival, L.SZONE).filter(Boolean),
+    // el backrow tapado del rival: sabemos que existe, no qué es
+    tapadasRival: (duel.zones[rival][L.SZONE]??[]).filter(c=>c&&bocaAbajo(c.position)).length,
+    cementerio:      lista(yo, L.GRAVE),
+    cementerioRival: lista(rival, L.GRAVE),
+    desterradas:      lista(yo, L.REMOVED),
+    desterradasRival: lista(rival, L.REMOVED),
+    extra: lista(yo, L.EXTRA),
+    deckRestante: (duel.zones[yo][L.DECK]??[]).length,
+  };
+}
+
+/* Valoración del estado: cuánto de bien va la partida para el bot. */
+
+const atk = c => c?.datos?.attack ?? 0;
+const def = c => c?.datos?.defense ?? 0;
+// Lo que aporta un monstruo defendiendo o atacando
+const poder = c => c?.defensa ? def(c) : atk(c);
+
+function valorCarta(c){
+  if(!c?.nombre) return 1.0;                    // desconocida: valor medio
+  return conocer(c.nombre, c.datos).valor ?? 1.0;
+}
+function rolDe(c){
+  if(!c?.nombre) return "desconocido";
+  return conocer(c.nombre, c.datos).rol;
+}
+function infoDe(c){
+  if(!c?.nombre) return {};
+  return conocer(c.nombre, c.datos);
+}
+
+/* Ventaja de cartas: la métrica que decide las partidas de Goat. */
+function ventaja(v){
+  const mias  = v.mano.length + v.monstruos.length + v.backrow.length;
+  const suyas = v.manoRival.cuantas + v.monstruosRival.length + v.backrowRival.length;
+  return mias - suyas;
+}
+
+/* Presión en el campo, contando solo lo que se puede ver. */
+function presion(v){
+  const mio   = v.monstruos.reduce((s,c)=>s+poder(c),0);
+  const suyo  = v.monstruosRival.reduce((s,c)=>s + (c.bocaAbajo?1200:poder(c)),0);
+  return (mio - suyo)/1000;
+}
+
+function evaluar(v){
+  return ventaja(v)*3.0 + presion(v)*1.2 + (v.lp.mio - v.lp.rival)/2500;
+}
+
+/* ¿Puedo matar a este monstruo en combate sin perder el mío? */
+function ganaCombate(atacante, defensor){
+  if(defensor.bocaAbajo) return atk(atacante) > 1600;   // apuesta razonable
+  return defensor.defensa ? atk(atacante) > def(defensor)
+                          : atk(atacante) > atk(defensor);
+}
+function muereAtacando(atacante, defensor){
+  if(defensor.bocaAbajo) return false;
+  return !defensor.defensa && atk(defensor) >= atk(atacante);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CEREBRO DEL BOT — cuatro niveles sobre un mismo motor.
+
+   Los principios están sacados del material competitivo de Goat
+   (goatformat.com y el artículo de Pojo "40 Common Mistakes"):
+     · La ventaja de cartas decide las partidas, no el ataque.
+     · No gastes remoción en algo que puedes matar en combate.
+     · Invoca ANTES de usar remoción, o regalas un Torrential Tribute.
+     · Ataca primero con el monstruo fuerte para forzar el Scapegoat.
+     · Guarda MST para Snatch Steal, Premature Burial o Call.
+     · Sinister Serpent y Sangan valen más en la mano que colocados.
+     · Thousand-Eyes Restrict sin objetivo bueno no compensa.
+     · Scapegoat en tu turno te bloquea la invocación.
+   ══════════════════════════════════════════════════════════════════ */
+
+
+
+const NIVELES = ["novato","normal","duro","experto"];
+const RANGO = { novato:0, normal:1, duro:2, experto:3 };
+
+function crearCerebro({ X, duel, db, names, nivel="normal", yo=1, log, lastre:lastreExtra }){
+  const R = X.OcgResponseType, T = X.OcgMessageType;
+  const IA = X.SelectIdleCMDAction, BA = X.SelectBattleCMDAction;
+  const n = RANGO[nivel] ?? 1;
+  /* Ablación de reglas del nivel experto. Con GOAT_AI_OFF="clave,clave"
+     se apagan una a una para medir cuánto aporta cada regla en el torneo:
+     así se descubre qué la hacía perder contra "duro". En el navegador
+     no existe la variable, así que están todas encendidas. */
+  const APAGADAS = new Set(String(
+    (typeof process!=="undefined" && process.env && process.env.GOAT_AI_OFF)
+    || globalThis.GOAT_AI_OFF || "").split(",").map(x=>x.trim()).filter(Boolean));
+  const exp = k => n>=3 && !APAGADAS.has(k);
+
+  /* ── LA ESCALERA DE DIFICULTAD ──
+     Medido con 300 partidas por cruce, las cuatro "inteligencias" distintas
+     daban el mismo bot: ninguna regla de nivel cambiaba la jugada elegida.
+     Así que hay UN cerebro que juega lo mejor que sabe y los niveles de
+     abajo se lastran con defectos concretos y medibles, como los bots de
+     ajedrez. Cada lastre se puede apagar solo y se nota en el torneo.
+
+       error         · probabilidad de elegir una jugada peor a propósito
+       sinCadenas    · no responde nada en el turno rival
+       cadenaTonta   · responde, pero con lo primero que pilla
+       combateTonto  · ataca sin hacer cuentas
+       objetivoTonto · elige a quién ataca al azar
+       malaSeleccion · elige al azar qué descarta, busca o destruye
+       sinRemocion   · no gasta remoción por iniciativa propia
+       sinPosicion   · no cambia posiciones ni voltea
+       sinGuardar    · gasta las cartas en cuanto puede, sin esperar momento
+
+     Los números salen de medir cada defecto por separado con
+     `medir-lastres.mjs`, no de suponerlos. */
+  const LASTRE = {
+    /* Medido con `medir-lastres.mjs`, 250 partidas por perfil, contra el
+       cerebro limpio: novato pierde el 84%, normal el 66% y duro el 60%.
+       Los números salen de ahí, no de la intuición. */
+    novato:  { error:0.50, sinCadenas:true,  cadenaTonta:false, combateTonto:true,
+               objetivoTonto:true, malaSeleccion:true, sinRemocion:true,
+               sinPosicion:true,  sinGuardar:true },
+    normal:  { error:0.35, sinCadenas:true,  cadenaTonta:false, combateTonto:true,
+               objetivoTonto:true, malaSeleccion:true, sinRemocion:true,
+               sinPosicion:false, sinGuardar:false },
+    duro:    { error:0.20, sinCadenas:false, cadenaTonta:true,  combateTonto:false,
+               objetivoTonto:true, malaSeleccion:false, sinRemocion:false,
+               sinPosicion:false, sinGuardar:true },
+    experto: { error:0,    sinCadenas:false, cadenaTonta:false, combateTonto:false,
+               objetivoTonto:false, malaSeleccion:false, sinRemocion:false,
+               sinPosicion:false, sinGuardar:false },
+  };
+
+  // `lastre` se puede forzar desde fuera para medir cuánto vale cada
+  // defecto por separado (ver medir-lastres.mjs).
+  const lastre = { ...(LASTRE[nivel] ?? LASTRE.normal), ...(lastreExtra ?? {}) };
+  const traza = (msg,extra)=> log?.({ nivel, msg, ...extra });
+  const azar = p => Math.random() < p;
+
+  const nombreDe = c => names[c.code]?.name ?? "";
+  let ultimoAtacante = null;   // para elegir bien el objetivo del ataque
+  let efectoPendiente = null;   // carta che ha appena aperto una selezione bersaglio/costo
+  const giros = new Map();     // uid → veces que le hemos cambiado la posición
+  const cartaDeLista = l => {
+    /* I messaggi del core possono trasportare internamente il code anche per
+       carte che il giocatore non dovrebbe conoscere. La IA non deve usarlo. */
+    const oculta = l?.controller != null && l.controller!==yo && !!(l.position & 0x0a);
+    const code = oculta ? null : l.code;
+    return { code, nombre:code ? (names[code]?.name ?? "") : "",
+             datos:code ? (db.get(code) ?? null) : null,
+             defensa:!!(l.position & 0x0c), bocaAbajo:!!(l.position & 0x0a) };
+  };
+
+  /* ── ¿tengo con qué? consultas sobre la vista legal ── */
+  const tieneEnMano = (v,nom) => v.mano.some(c=>canon(c.nombre)===nom);
+  const enCementerio = (v,nom) => v.cementerio.some(c=>canon(c.nombre)===nom);
+  const rivalUso = (v,nom) => v.cementerioRival.some(c=>canon(c.nombre)===nom)
+                            || v.desterradasRival.some(c=>canon(c.nombre)===nom);
+  /* La "amenaza" era solo lo que estaba boca arriba, y con un campo lleno
+     de cartas tapadas el bot creía que no pasaba nada: no gastaba remoción,
+     no atacaba —porque no sabía si ganaba— y el duelo se atascaba hasta el
+     turno 60. Un monstruo tapado también estorba: si no hay nada a cara
+     descubierta, cuenta como amenaza. */
+  const amenazaMayor = v => {
+    const caraArriba = v.monstruosRival.filter(c=>!c.bocaAbajo)
+                        .sort((a,b)=>poder(b)-poder(a));
+    if(caraArriba.length) return caraArriba[0];
+    return v.monstruosRival[0] ?? null;
+  };
+
+  /* Destruir una Normal/Quick-Play Spell o una Normal Trap después de que
+     se active NO niega su efecto. En cambio Continuous/Equip/Field sí suelen
+     necesitar seguir boca arriba para resolver o mantener el efecto. Esta
+     distinción evita encadenar MST/Dust Tornado "por reflejo" a una carta
+     que ya va a resolver igualmente. */
+  const efectoDependeDePermanecer = c => {
+    const t = c?.datos?.type ?? 0;
+    return !!(t & (0x20000 | 0x40000 | 0x80000)); // Continuous | Equip | Field
+  };
+  const cartaDeCadena = eslabon => {
+    if(!eslabon) return null;
+    const real = eslabon.uid ? duel.cards.get(eslabon.uid) : null;
+    const code = real?.code ?? eslabon.code;
+    return code ? { code, nombre:names[code]?.name ?? "", datos:db.get(code) ?? null,
+                    bocaAbajo:false, defensa:false } : null;
+  };
+  const atacanteActual = () => {
+    const uid = duel.ataqueActual?.attackerUid;
+    const real = uid ? duel.cards.get(uid) : null;
+    if(!real) return null;
+    return { code:real.code, nombre:names[real.code]?.name ?? "",
+             datos:db.get(real.code) ?? null, bocaAbajo:false, defensa:false };
+  };
+
+  /* Estimación deliberadamente conservadora del daño disponible este turno.
+     Sirve solo para una cosa: no frenar los ataques por miedo al backrow
+     cuando el tablero ya contiene un lethal claro. No intenta simular efectos. */
+  const dañoLetalEstimado = (atacantes, defensores) => {
+    const libres = atacantes.map(atk).filter(x=>x>0).sort((a,b)=>a-b);
+    let daño = 0;
+    const muros = [...defensores].sort((a,b)=>{
+      const pa = a.bocaAbajo ? 1600 : (a.defensa ? def(a) : atk(a));
+      const pb = b.bocaAbajo ? 1600 : (b.defensa ? def(b) : atk(b));
+      return pb-pa;
+    });
+    for(const r of muros){
+      const fuerza = r.bocaAbajo ? 1600 : (r.defensa ? def(r) : atk(r));
+      const k = libres.findIndex(a=>a>fuerza);
+      if(k<0) return daño; // no puedo abrir paso a los ataques directos restantes
+      const a = libres.splice(k,1)[0];
+      if(!r.bocaAbajo && !r.defensa) daño += Math.max(0, a-atk(r));
+    }
+    return daño + libres.reduce((sum,a)=>sum+a,0);
+  };
+
+  /* Cuánta prisa tengo. Un jugador bueno guarda cartas, pero no las
+     entierra: si va por detrás o la partida se alarga, las juega. */
+  function apuro(v){
+    let a = 0;
+    if(v.turno >= 8)  a += 0.4;
+    if(v.turno >= 14) a += 0.5;
+    if(ventaja(v) < 0) a += 0.5;
+    if(v.lp.mio < v.lp.rival - 2000) a += 0.5;
+    if(v.lp.mio <= 2500) a += 0.4;
+    if(v.mano.length >= 5) a += 0.3;          // mano llena: hay que gastar
+    return Math.min(a, 1.6);
+  }
+
+  /* ══════════ MAIN PHASE ══════════ */
+  function mainPhase(m, intento){
+    const v = vistaDe(duel, yo, db, names);
+    const prisa = apuro(v);
+
+    // ─ Novato: hace lo primero que puede, sin criterio ─
+    if(n===0){
+      const todo=[];
+      (m.summons||[]).forEach((c,i)=>todo.push({a:IA.SELECT_SUMMON,i}));
+      (m.activates||[]).forEach((c,i)=>todo.push({a:IA.SELECT_ACTIVATE,i}));
+      (m.spell_sets||[]).forEach((c,i)=>todo.push({a:IA.SELECT_SPELL_SET,i}));
+      (m.monster_sets||[]).forEach((c,i)=>todo.push({a:IA.SELECT_MONSTER_SET,i}));
+      if(todo.length && intento<todo.length){
+        const e=todo[(intento + (azar(.5)?1:0)) % todo.length];
+        return { type:R.SELECT_IDLECMD, action:e.a, index:e.i };
+      }
+      return { type:R.SELECT_IDLECMD, action: m.to_bp?IA.TO_BP:IA.TO_EP, index:null };
+    }
+
+    const plan = [];   // {puntos, action, index, por, uid}
+    const añadir = (puntos, action, index, por, uid) => plan.push({puntos, action, index, por, uid});
+
+    /* 1. INVOCAR. En Goat el monstruo entra antes que la remoción:
+          si limpias primero y luego invocas, regalas Torrential. */
+    const techoRival = Math.max(0, ...v.monstruosRival.filter(c=>!c.bocaAbajo).map(c=>atk(c)));
+    (m.summons||[]).forEach((l,i)=>{
+      const c = cartaDeLista(l), inf = infoDe(c);
+      let p = 3 + atk(c)/1000;
+      /* Invocar de frente algo que el rival se come es regalarlo. En Goat
+         se coloca y se espera; el escáner mostraba al bot invocando
+         monstruos de 1400 delante de un 1900 turno tras turno. */
+      if(techoRival && atk(c) <= techoRival && !inf.noColocar) p -= 1.6;
+      if(inf.rol==="beater" || inf.rol==="bomba") p += 1.2;
+      if(inf.noColocar) p += 0.4;                       // Sangan quiere atacar
+      // no duplicar ATK: Snatch Steal mata dos pájaros de un tiro
+      if(exp("atkDuplicado") && v.monstruos.some(x=>!x.bocaAbajo && atk(x)===atk(c))) p -= 1.5;
+      // no sobreextender si el rival tiene tapadas y yo ya tengo campo
+      if(n>=2 && v.monstruos.length>=2 && v.tapadasRival>0 && ventaja(v)>=0) p -= 1.4;
+      añadir(p, IA.SELECT_SUMMON, i, `invocar ${c.nombre}`);
+    });
+
+    (m.special_summons||[]).forEach((l,i)=>{
+      const c = cartaDeLista(l);
+      añadir(4.5 + atk(c)/1000, IA.SELECT_SPECIAL_SUMMON, i, `inv. especial ${c.nombre}`);
+    });
+
+    /* 2. COLOCAR MONSTRUO boca abajo */
+    (m.monster_sets||[]).forEach((l,i)=>{
+      const c = cartaDeLista(l), inf = infoDe(c);
+      let p = 1.6;
+      if(inf.colocarPreferente) p += 1.6;               // los flip quieren ser colocados
+      if(inf.noColocar) p -= 3.0;                       // Sinister y Sangan, no
+      if(atk(c) < 1400) p += 0.5;
+      if(v.monstruos.length===0) p += 0.6;
+      // si enfrente hay algo más grande, colocarla es lo correcto
+      if(techoRival && atk(c) <= techoRival) p += 1.4;
+      añadir(p, IA.SELECT_MONSTER_SET, i, `colocar ${c.nombre}`);
+    });
+
+    /* 3. ACTIVAR MAGIA/TRAMPA: aquí vive casi todo el criterio */
+    (m.activates||[]).forEach((l,i)=>{
+      const c = cartaDeLista(l), inf = infoDe(c), nom = canon(c.nombre);
+      let p = 1.0, por = `activar ${c.nombre}`;
+
+      switch(inf.rol){
+        case "draw":
+          p = 5.0;
+          if(exp("graceful") && nom==="Graceful Charity"){
+            // solo +1 de verdad si hay descarte gratis
+            const gratis = tieneEnMano(v,"Sinister Serpent") ||
+                           v.mano.some(x=>rolDe(x)==="chatarra");
+            p = gratis ? 5.5 : 2.0 + prisa*2.2;
+            por += gratis ? " (hay descarte gratis)"
+                          : (prisa>0.7 ? " (sin descarte ideal, pero hay prisa)"
+                                       : " (sin descarte bueno: mejor esperar)");
+          }
+          break;
+        case "handRip":
+          p = 4.0;
+          if(exp("handRip")){
+            // Delinquent Duo se neutraliza con Sinister Serpent
+            const serpienteFuera = rivalUso(v,"Sinister Serpent");
+            const manoGrande = v.manoRival.cuantas >= 4;
+            p = serpienteFuera ? 4.6 : (manoGrande && v.turno<=2 ? 3.4 : 2.2 + prisa*1.5);
+          }
+          break;
+        case "removal": {
+          const objetivo = amenazaMayor(v);
+          if(!objetivo){ p = 0.2; por += " (sin objetivo)"; break; }
+          // no gastes remoción en algo que matas en combate
+          const puedoEnCombate = n>=2 && v.monstruos.some(x=>!x.bocaAbajo && ganaCombate(x,objetivo));
+          p = puedoEnCombate ? 0.6 : 3.2 + poder(objetivo)/1500;
+          if(puedoEnCombate) por += " (lo mato en combate, no la gasto)";
+          if(exp("ring") && nom==="Ring of Destruction"){
+            // Ring: para lo gordo o para rematar puntos de vida
+            const remata = v.lp.rival <= poder(objetivo);
+            const noLoMato = !v.monstruos.some(x=>!x.bocaAbajo && ganaCombate(x,objetivo));
+            p = remata ? 9.0
+              : poder(objetivo)>=1700 ? 3.8
+              : noLoMato ? 2.4 + prisa*1.6
+              : 1.0 + prisa;
+            if(remata) por += " (remata la partida)";
+          }
+          if(n>=2 && nom==="Nobleman of Crossout"){
+            const hayTapado = v.monstruosRival.some(c2=>c2.bocaAbajo);
+            p = hayTapado ? 4.2 : 0.1;
+          }
+          break;
+        }
+        case "spellRemoval": {
+          const objetivos = v.backrowRival.length;
+          if(!objetivos){ p = 0.1; break; }
+          if(exp("mst")){
+            // MST se guarda para equipos y reanimaciones
+            const hayJugoso = v.backrowRival.some(c2=>!c2.bocaAbajo &&
+              ["equipSteal","revival"].includes(rolDe(c2)));
+            p = hayJugoso ? 5.0 : 0.8 + prisa*2.0;
+            por += hayJugoso ? " (sobre un equipo/reanimación)" : " (no la malgasto en tapadas)";
+          } else p = 2.2;
+          break;
+        }
+        case "massRemoval": {
+          const suyas = v.backrowRival.length;
+          /* Se Heavy Storm parte già settata, non va contata come perdita:
+             una carta attivata andrebbe comunque al Cimitero dopo la risoluzione. */
+          const realActiva = duel.resolve?.(l, l.code) ?? null;
+          const propiaActivaEnCampo = realActiva?.controller===yo && realActiva?.location===8;
+          const mias = Math.max(0, v.backrow.length - (propiaActivaEnCampo ? 1 : 0));
+
+          if(nom==="Heavy Storm"){
+            const saldo = suyas - mias;
+            if(suyas===0){
+              p = 0.01;
+              por += " (nessuna M/T avversaria: distruggerebbe solo le mie)";
+            } else if(saldo < 0){
+              p = 0.05 + prisa*0.15;
+              por += ` (scambio sfavorevole: ${suyas} avversarie contro ${mias} mie)`;
+            } else if(saldo===0){
+              p = mias===0 ? 2.8 + suyas*0.5 : 0.7 + prisa*0.6;
+              por += mias ? " (scambio pari: meglio conservarla)" : " (pulizia gratuita)";
+            } else {
+              p = 3.8 + saldo*0.9 + suyas*0.25;
+              por += ` (vantaggio netto +${saldo} M/T)`;
+            }
+          } else if(n>=2){
+            p = (suyas>=2 && suyas>mias) ? 4.4 + suyas*0.4 : 0.4 + prisa;
+            if(exp("masiva") && suyas<3 && !v.monstruos.length) p = 0.3 + prisa*1.2;
+          } else p = suyas ? 3.0 : 0.2;
+          break;
+        }
+        case "stall": {
+          // Scapegoat bloquea tu propia invocación: no en tu turno
+          p = (n>=2) ? 0.05 : 1.5;
+          por += " (mejor encadenarla en el turno rival)";
+          break;
+        }
+        case "revival": {
+          const mejor = v.cementerio.filter(c2=>c2.datos?.type & 0x1)
+                                    .sort((a,b)=>atk(b)-atk(a))[0];
+          if(!mejor){ p = 0.1; break; }
+          p = 3.4 + atk(mejor)/1400;
+          if(n>=2 && inf.costeLP && v.lp.mio < 2000) p -= 2.0;
+          if(exp("revivir") && v.tapadasRival>=2) p -= 1.0;      // te la responden
+          break;
+        }
+        case "equipSteal": {
+          const objetivo = amenazaMayor(v);
+          p = objetivo ? 5.5 + poder(objetivo)/1200 : 0.1;
+          break;
+        }
+        case "fusion": {
+          // Metamorphosis: solo con objetivo que merezca la pena
+          const rivalGordo = amenazaMayor(v);
+          const tengoFicha = v.monstruos.some(c2=>atk(c2)===0);
+          if(exp("fusion")) p = (rivalGordo && poder(rivalGordo)>=1500) ? 5.2
+                     : (tengoFicha ? 2.2 + prisa*1.8 : 0.6 + prisa);
+          else p = tengoFicha ? 3.0 : 1.2;
+          if(exp("fusion") && !rivalGordo) por += " (sin objetivo que absorber)";
+          break;
+        }
+        case "lock": p = 3.0; break;
+        default: p = 1.2;
+      }
+      // lastre: un jugador flojo se guarda la remoción hasta que ya da igual
+      if(lastre.sinRemocion && ["removal","massRemoval","spellRemoval","fusion","lock"].includes(inf.rol))
+        p = Math.min(p, 0.1);
+      if(p > 0.15) añadir(p, IA.SELECT_ACTIVATE, i, por);
+    });
+
+    /* 4. COLOCAR MAGIA/TRAMPA */
+    (m.spell_sets||[]).forEach((l,i)=>{
+      const c = cartaDeLista(l), inf = infoDe(c);
+      let p = 1.4;
+      if(inf.reactiva || inf.rapida) p += 1.4;          // trampas y rápidas quieren estar puestas
+      if(n>=2 && v.backrow.length>=3) p -= 1.2;         // no cargar todo el backrow
+      if(exp("cabras") && canon(c.nombre)==="Scapegoat") p += 1.2; // colocada para encadenarla luego
+      añadir(p, IA.SELECT_SPELL_SET, i, `colocar ${c.nombre}`);
+    });
+
+    /* 5. CAMBIAR POSICIÓN
+       TRAMPA: esto valía 0.9 fijo y el umbral para actuar es 0.8, así que
+       en cuanto no había nada mejor —que es casi siempre— el bot se dedicaba
+       a girar monstruos. En el log del 2026-08-09 (Horus vs PACMAN, experto)
+       hizo 72 cambios de posición contra 6 invocaciones: el duelo llegó al
+       turno 35 sin que ninguno de los dos pudiera avanzar. Ahora cada giro
+       se puntúa por lo que consigue, y se cuentan los giros por carta para
+       que no pueda entrar en bucle aunque la valoración falle.
+       OJO: pos_changes NO trae la posición, solo (code, zona, índice).
+       Hay que resolverla contra el espejo, como en battlePhase. */
+    if(!lastre.sinPosicion) (m.pos_changes||[]).forEach((l,i)=>{
+      const real = duel.resolve(l, l.code);
+      const c = cartaDeLista(l), inf = infoDe(c);
+      const pos = real?.position ?? 0;
+      const tapada  = !!(pos & 0x0a);          // boca abajo
+      const defensa = !!(pos & 0x0c);          // en defensa
+      const amenaza = amenazaMayor(v);
+      const techo   = amenaza ? poder(amenaza) : 0;
+      // el bit FLIP no es de fiar en esta base (Des Lacooda y Medusa Worm
+      // salen sin él), así que se mira también el rol de la tabla
+      const esFlip = !!((c.datos?.type ?? 0) & 0x200000)
+                     || inf.rol==="flip" || inf.colocarPreferente;
+      let p, por = `girar ${c.nombre}`;
+
+      /* Voltear por voltear es la trampa de este bot: el escáner contó
+         Tsukuyomi volteado casi seis veces por partida. Un volteo vale lo
+         que valga su efecto AHÍ: Tsukuyomi sin nada que apagar no hace
+         nada, y Magician of Faith sin mágicas en el cementerio tampoco. */
+      const nomC = canon(c.nombre);
+      const flipSirve =
+          nomC==="Tsukuyomi"        ? v.monstruosRival.some(x=>!x.bocaAbajo)
+        : nomC==="Magician of Faith"? v.cementerio.some(x=>(x.datos?.type??0) & 0x2)
+        : nomC==="Night Assailant"  ? v.cementerio.some(x=>(x.datos?.type??0) & 0x1)
+        : true;
+
+      if(tapada){                               // voltear = invocación por volteo
+        if(esFlip && flipSirve)       { p = 2.4; por += " (invocación por volteo: dispara su efecto)"; }
+        else if(esFlip)               { p = 0.2; por += " (su efecto no conseguiría nada ahora)"; }
+        else if(!amenaza)             { p = 1.5; por += " (campo rival vacío: la saco a pegar)"; }
+        else if(atk(c) > techo)       { p = 1.3; por += " (a cara descubierta gana el combate)"; }
+        else                          { p = 0.05; por += " (descubierta se la comen)"; }
+      } else if(defensa){                       // defensa → ataque
+        if(!amenaza)                  { p = 1.6 + atk(c)/2500; por += " (a atacar: no hay nada delante)"; }
+        else if(atk(c) > techo)       { p = 1.4; por += " (ya gana el combate)"; }
+        else                          { p = 0.05; por += " (atacando no consigue nada)"; }
+      } else {                                  // ataque → defensa
+        if(amenaza && techo >= atk(c) && def(c) > atk(c))
+                                      { p = 1.2; por += " (se refugia: no aguanta de frente)"; }
+        else                          { p = 0.05; por += " (no hace falta esconderla)"; }
+      }
+
+      // freno de bucle: girar la misma carta una y otra vez nunca es un plan
+      const uid = real?.uid ?? `${l.code}:${l.sequence}`;
+      const yaGirada = giros.get(uid) ?? 0;
+      if(yaGirada >= 2){ p = Math.min(p, 0.05); por += ` (ya girada ${yaGirada} veces)`; }
+
+      añadir(p, IA.SELECT_POS_CHANGE, i, por, uid);
+    });
+
+    plan.sort((a,b)=>b.puntos-a.puntos);
+    /* Lastre de nivel: de vez en cuando elige una jugada peor a propósito.
+       No es ruido decorativo, es lo que separa novato de experto y se
+       puede medir apagándolo. */
+    if(lastre.error && plan.length>1 && azar(lastre.error))
+      plan.unshift(plan.splice(1+((Math.random()*(plan.length-1))|0),1)[0]);
+
+    const elegido = plan[intento];
+    if(elegido && elegido.puntos > 0.8){
+      traza(elegido.por, { puntos:+elegido.puntos.toFixed(2) });
+      if(elegido.action===IA.SELECT_POS_CHANGE && elegido.uid!=null)
+        giros.set(elegido.uid, (giros.get(elegido.uid) ?? 0) + 1);
+      if(elegido.action===IA.SELECT_ACTIVATE)
+        efectoPendiente = cartaDeLista((m.activates||[])[elegido.index] ?? {});
+      return { type:R.SELECT_IDLECMD, action:elegido.action, index:elegido.index };
+    }
+    // sin nada que merezca la pena: a la batalla o a terminar
+    return { type:R.SELECT_IDLECMD,
+             action: m.to_bp ? IA.TO_BP : IA.TO_EP, index:null };
+  }
+
+  /* ══════════ BATTLE PHASE ══════════ */
+  function battlePhase(m, intento){
+    const v = vistaDe(duel, yo, db, names);
+    const ataques = (m.attacks||[]).map((l,i)=>{
+      const c = duel.resolve(l, l.code);
+      const mio = c ? { code:c.code, nombre:names[c.code]?.name??"",
+                        datos:db.get(c.code)??null, defensa:false, bocaAbajo:false } : null;
+      return { i, c:mio };
+    }).filter(a=>a.c);
+
+    if(!ataques.length)
+      return { type:R.SELECT_BATTLECMD, action: m.to_m2?BA.TO_M2:BA.TO_EP, index:null };
+
+    /* Lastre de combate: atacar con todo sin mirar. Es EL error de novato
+       y el que más partidas regala, así que es el que separa los niveles. */
+    if(lastre.combateTonto){
+      if(intento < ataques.length)
+        return { type:R.SELECT_BATTLECMD, action:BA.SELECT_BATTLE, index:ataques[intento].i };
+      return { type:R.SELECT_BATTLECMD, action: m.to_m2?BA.TO_M2:BA.TO_EP, index:null };
+    }
+
+    const rivales = v.monstruosRival;
+    /* Cuánto vale atacar con este monstruo, mirando TODOS los objetivos.
+       El escáner de partidas decía que el 58% de los ataques no conseguían
+       nada: se lanzaban contra monstruos en defensa que no podían romper.
+       Un ataque que no mata ni muere es tempo regalado y, encima, se come
+       la Sakuretsu del rival para nada. */
+    const valeAtacar = c => {
+      if(!rivales.length) return 8 + atk(c)/1000;          // directo: siempre
+      let mejor = -9;
+      for(const r of rivales){
+        const mata = ganaCombate(c, r), muero = muereAtacando(c, r);
+        let s;
+        if(mata && !muero)      s = 4 + poder(r)/1000;      // te lo llevas gratis
+        else if(mata && muero)  s = 1.0 + (valorCarta(r) - valorCarta(c));  // cambio
+        else if(!mata && !muero) s = -0.6;                  // no pasa nada: no ataques
+        else                     s = -4;                    // suicidio
+        mejor = Math.max(mejor, s);
+      }
+      return mejor;
+    };
+
+    const puntuados = ataques.map(a=>({ ...a, p:valeAtacar(a.c) }))
+                             .filter(a=>a.p > 0.2)
+                             // primero el que más saca, no el más grande
+                             .sort((a,b)=>b.p-a.p);
+
+    /* Freno con motivo: si el rival tiene tapadas, aún no ha enseñado la
+       trampa de masa y tú ya vas ganando, no metas todo el campo. */
+    const trampasFuera = rivalUso(v,"Mirror Force") || rivalUso(v,"Torrential Tribute");
+    const dañoDisponible = dañoLetalEstimado(ataques.map(a=>a.c), rivales);
+    /* Con un mostro coperto non esiste un "lethal chiaro": un giocatore reale
+       non conosce la sua DEF e non deve comportarsi come se sapesse che vale 1600. */
+    const lethalClaro = !rivales.some(r=>r.bocaAbajo) && dañoDisponible >= v.lp.rival;
+    /* La prudencia contra Mirror/Torrential nunca puede hacer que el bot
+       deje pasar una victoria que ya está en mesa. Cuando detectamos lethal,
+       tampoco filtramos atacantes por la heurística de "valor": se intenta
+       usar toda la secuencia legal necesaria para cerrar la partida. */
+    const prudente = !lethalClaro && !trampasFuera && v.tapadasRival>=2 && v.monstruos.length>=3
+                     && ventaja(v)>2 && v.lp.rival>3000;
+    const lista = lethalClaro
+      ? ataques.sort((a,b)=>atk(b.c)-atk(a.c))
+      : (prudente ? puntuados.slice(0,1) : puntuados);
+    if(lethalClaro) traza("lethal detectado: no freno ataques por backrow",
+                          { dañoEstimado:dañoDisponible, lpRival:v.lp.rival });
+
+    if(intento < lista.length){
+      ultimoAtacante = lista[intento].c;
+      const valorAtaque = lista[intento].p ?? valeAtacar(lista[intento].c);
+      traza(`ataca con ${lista[intento].c.nombre}`, { valor:+valorAtaque.toFixed(2) });
+      return { type:R.SELECT_BATTLECMD, action:BA.SELECT_BATTLE, index:lista[intento].i };
+    }
+    return { type:R.SELECT_BATTLECMD, action: m.to_m2?BA.TO_M2:BA.TO_EP, index:null };
+  }
+
+  /* ══════════ CADENAS ══════════ */
+  function cadena(m, intento){
+    const v = vistaDe(duel, yo, db, names);
+    const opciones = (m.selects||[]).map((l,i)=>({ i, c:cartaDeLista(l) }));
+    if(!opciones.length) return { type:R.SELECT_CHAIN, index:null };
+    if(m.forced) return { type:R.SELECT_CHAIN, index: intento % opciones.length };
+
+    /* Los niveles bajos no responden en el turno rival: la mitad de las
+       trampas de Goat se quedan sin usar y se nota mucho en el marcador. */
+    if(lastre.sinCadenas) return { type:R.SELECT_CHAIN, index:null };
+    // lastre: responde con lo primero que tenga, sin pensar si toca
+    if(lastre.cadenaTonta) return { type:R.SELECT_CHAIN,
+      index: azar(.4) ? ((Math.random()*opciones.length)|0) : null };
+
+    const puntuar = o => {
+      const inf = infoDe(o.c), nom = canon(o.c.nombre);
+      const atacante = atacanteActual();
+      const atkEntrante = atacante ? atk(atacante) : 0;
+      const golpeLetal = atacante && atkEntrante >= v.lp.mio;
+      const objetivoMio = duel.ataqueActual?.targetUid
+        ? v.monstruos.find(c=>c.uid===duel.ataqueActual.targetUid) : null;
+
+      // Scapegoat: difesa d'emergenza o valore tempo reale, non risposta automatica.
+      if(nom==="Scapegoat"){
+        if(v.turnoMio) return -1;
+        if(golpeLetal) return 9;
+        if(v.monstruos.length===0 && atkEntrante>=1500) return 6;
+        return v.monstruos.length<=1 ? 3.2 : 1.5;
+      }
+      if(nom==="Book of Moon"){
+        const arriba = duel.cadena?.[duel.cadena.length-1] ?? null;
+        const activa = cartaDeCadena(arriba);
+        const rolArriba = activa ? rolDe(activa) : "";
+        const propioValioso = [...v.monstruos].filter(c=>!c.bocaAbajo)
+          .sort((a,b)=>(valorCarta(b)+poder(b)/1800)-(valorCarta(a)+poder(a)/1800))[0];
+        if(golpeLetal) return 8.5;
+        if(objetivoMio && valorCarta(objetivoMio)>=1.4) return 5.2;
+        if(arriba?.controller===v.rival && propioValioso &&
+           ["removal","equipSteal"].includes(rolArriba)) return 5.6;
+        return atkEntrante>=1800 ? 4.2 : 2.2;
+      }
+      if(inf.rol==="trapMass"){
+        if(nom==="Mirror Force"){
+          const atacando = v.monstruosRival.filter(c=>!c.bocaAbajo && !c.defensa).length;
+          const valorAtacantes = v.monstruosRival.filter(c=>!c.bocaAbajo && !c.defensa)
+            .reduce((sum,c)=>sum+valorCarta(c)+atk(c)/2000,0);
+          if(golpeLetal) return 9.5;
+          if(atacando>=2 && valorAtacantes>=2.5) return 7;
+          return atkEntrante>=2200 ? 4.0 : 1.6;
+        }
+        if(nom==="Torrential Tribute"){
+          const valorMio = v.monstruos.reduce((sum,c)=>sum+valorCarta(c)+poder(c)/2200,0);
+          const valorRival = v.monstruosRival.reduce((sum,c)=>sum+valorCarta(c)+poder(c)/2200,0);
+          const saldo = valorRival-valorMio;
+          if(v.monstruosRival.length>=3 && saldo>0) return 8;
+          if(saldo>=1.3) return 6.5;
+          if(v.monstruos.length===0 && v.monstruosRival.length>=2) return 7;
+          return saldo>0.4 ? 3.2 : 0.8;
+        }
+        return v.monstruosRival.length>=2 ? 5.5 : 1.5;
+      }
+      if(inf.rol==="trapRemoval"){
+        if(golpeLetal) return 9;
+        if(!atacante) return 1.5;
+        return atkEntrante>=1700 || valorCarta(atacante)>=1.4 ? 4.6 : 2.0;
+      }
+      if(inf.rol==="counter") return exp("counter") ? (v.lp.mio>4000 ? 4.5 : 1) : 2;
+      if(inf.rol==="removal" && inf.rapida){
+        if(nom==="Ring of Destruction"){
+          const objetivos=v.monstruosRival.filter(c=>!c.bocaAbajo && atk(c)>0);
+          const seguros=objetivos.filter(c=>atk(c)<v.lp.mio);
+          const mata=seguros.some(c=>atk(c)>=v.lp.rival);
+          if(mata) return 9.5;
+          if(!seguros.length) return 0.1;
+          const mejor=Math.max(...seguros.map(c=>atk(c)));
+          if(golpeLetal && mejor< v.lp.mio) return 8.5;
+          return mejor>=1800 ? 4.8 : 2.0;
+        }
+        if(golpeLetal) return 9;
+        return atkEntrante>=1800 ? 4.8 : 2.2;
+      }
+      if(inf.rol==="spellRemoval"){
+        const arriba = duel.cadena?.[duel.cadena.length-1] ?? null;
+        const activa = cartaDeCadena(arriba);
+        /* Si la carta en resolución es Normal/Quick-Play/Normal Trap,
+           romper ESA carta no niega su efecto. Solo merece encadenar MST/Dust
+           si hay otro objetivo conocido cuyo efecto sí depende de permanecer
+           boca arriba, o si precisamente la carta activa es persistente. */
+        const activaPersistente = activa && efectoDependeDePermanecer(activa);
+        const otroPersistente = v.backrowRival.some(c2 =>
+          !c2.bocaAbajo && c2.uid!==arriba?.uid &&
+          (efectoDependeDePermanecer(c2) || ["equipSteal","revival"].includes(rolDe(c2))));
+        if(activaPersistente || otroPersistente) return 5;
+        return 0.2;
+      }
+      return 2;
+    };
+    /* NUNCA responder a tu propia carta. En el duelo del 2026-08-10 el
+       bot experto negó su propio Trap Dustshoot con Solemn Judgment y
+       pagó media vida por nada: veía "hay ventana de respuesta y tengo
+       una contra-trampa" sin mirar de quién era el eslabón de arriba. */
+    const arriba = duel.cadena?.[duel.cadena.length-1] ?? null;
+    if(arriba && arriba.controller === yo){
+      traza("no me encadeno a mi propia carta");
+      return { type:R.SELECT_CHAIN, index:null };
+    }
+    const orden = opciones.map(o=>({...o, p:puntuar(o)}))
+                          .filter(o=>o.p>2.4).sort((a,b)=>b.p-a.p);
+    if(intento < orden.length){
+      traza(`encadena ${orden[intento].c.nombre}`);
+      efectoPendiente = orden[intento].c;
+      return { type:R.SELECT_CHAIN, index:orden[intento].i };
+    }
+    return { type:R.SELECT_CHAIN, index:null };
+  }
+
+  /* ══════════ SELECCIONES ══════════ */
+  function elegirCartas(m, intento){
+    const lista = m.type===T.SELECT_UNSELECT_CARD ? (m.select_cards||[]) : (m.selects||[]);
+    if(!lista.length) return null;
+
+    /* Lastre: descartar, buscar o destruir a lo tonto. Aquí se decide qué
+       carta se va al cementerio y qué se saca del deck, y un jugador malo
+       lo hace sin mirar. */
+    if(lastre.malaSeleccion && m.type!==T.SELECT_UNSELECT_CARD){
+      const min = Math.max(1, m.min ?? 1), max = m.max ?? min;
+      const idx = lista.map((_,i)=>i).sort(()=>Math.random()-0.5).slice(0, Math.min(max, Math.max(min,1)));
+      return { type: m.type===T.SELECT_TRIBUTE?R.SELECT_TRIBUTE:R.SELECT_CARD, indicies:idx };
+    }
+
+    /* Elegir a quién atacar. Antes se cogía "la carta más valiosa", que
+       es justo como un monstruo se suicida contra otro más grande. */
+    const enBatalla = [8,16,32,64,128].includes(duel.phase);
+    if(n>=1 && enBatalla && ultimoAtacante && m.type===T.SELECT_CARD
+       && lista.every(l=>l.location===4)){
+      const cand = lista.map((l,i)=>{
+        const c = cartaDeLista(l);
+        const objetivo = { ...c, defensa:!!(l.position & 0x0c), bocaAbajo:!!(l.position & 0x0a) };
+        return { i, objetivo, gano: ganaCombate(ultimoAtacante, objetivo),
+                 muero: muereAtacando(ultimoAtacante, objetivo),
+                 valor: valorCarta(objetivo) + poder(objetivo)/2000 };
+      });
+      const buenos = cand.filter(c=>c.gano && !c.muero).sort((a,b)=>b.valor-a.valor);
+      let elegido = buenos[0] ?? cand.sort((a,b)=>poder(a.objetivo)-poder(b.objetivo))[0];
+      // elegir bien a quién atacas es donde está de verdad la habilidad
+      if(lastre.objetivoTonto) elegido = cand[(Math.random()*cand.length)|0];
+      traza(`objetivo: ${elegido.objetivo.nombre}`);
+      return { type:R.SELECT_CARD, indicies:[elegido.i] };
+    }
+    /* Selezione bersagli contestuale. Prima QUALSIASI SELECT_CARD sui
+       mostri fuori dalla Battle Phase usava la politica di Thousand-Eyes:
+       era corretta per TER/Snatch, ma sbagliata per Tsukuyomi, Book, Ring,
+       ecc. La sorgente dell'effetto è l'ultimo anello della catena. */
+    if(m.type===T.SELECT_CARD && lista.length>1
+       && lista.every(l=>l.location===4) && !enBatalla){
+      const arriba = duel.cadena?.[duel.cadena.length-1] ?? null;
+      const fuente = cartaDeCadena(arriba) ?? efectoPendiente;
+      const nomFuente = canon(fuente?.nombre);
+      const cand = lista.map((l,i)=>({ i, l, c:cartaDeLista(l),
+                                       tapada:!!(l.position & 0x0a) }));
+      const rivales = cand.filter(x=>x.l.controller!==yo);
+      const mios = cand.filter(x=>x.l.controller===yo);
+      const caraArribaRival = rivales.filter(x=>!x.tapada);
+      let mejor = null;
+
+      if(["Thousand-Eyes Restrict","Snatch Steal"].includes(nomFuente)){
+        mejor = [...caraArribaRival].sort((a,b)=>
+          (valorCarta(b.c)+poder(b.c)/1800) - (valorCarta(a.c)+poder(a.c)/1800))[0] ?? null;
+      } else if(nomFuente==="Book of Moon"){
+        const uidAtk = duel.ataqueActual?.attackerUid;
+        mejor = cand.find(x => duel.resolve(x.l,x.l.code)?.uid===uidAtk) ?? null;
+        if(!mejor) mejor = [...caraArribaRival].sort((a,b)=>poder(b.c)-poder(a.c))[0] ?? null;
+      } else if(nomFuente==="Tsukuyomi"){
+        const flipPropio = mios.filter(x=>!x.tapada &&
+          (infoDe(x.c).rol==="flip" || infoDe(x.c).colocarPreferente))
+          .sort((a,b)=>valorCarta(b.c)-valorCarta(a.c))[0];
+        mejor = flipPropio ?? [...caraArribaRival].sort((a,b)=>poder(b.c)-poder(a.c))[0] ?? null;
+      } else if(nomFuente==="Ring of Destruction"){
+        const seguros = caraArribaRival.filter(x=>atk(x.c) < v.lp.mio);
+        const letales = seguros.filter(x=>atk(x.c) >= v.lp.rival)
+                              .sort((a,b)=>atk(a.c)-atk(b.c));
+        mejor = letales[0] ?? seguros.sort((a,b)=>poder(b.c)-poder(a.c))[0] ?? null;
+      }
+
+      if(mejor){
+        traza(`objetivo ${nomFuente||"efecto"}: ${mejor.c.nombre||"carta visibile"}`);
+        return { type:R.SELECT_CARD, indicies:[mejor.i] };
+      }
+    }
+    /* Bersagli Magia/Trappola. Se abbiamo già deciso di spendere MST,
+       Dust Tornado o Breaker, almeno colpiamo prima le permanenti note che
+       stanno generando valore; solo dopo si passa alle backrow sconosciute. */
+    if(m.type===T.SELECT_CARD && lista.length>1 && lista.every(l=>l.location===8)){
+      const arriba = duel.cadena?.[duel.cadena.length-1] ?? null;
+      const fuente = cartaDeCadena(arriba) ?? efectoPendiente;
+      const nomFuente = canon(fuente?.nombre);
+      const ruolo = fuente ? rolDe(fuente) : "";
+      const rompe = ruolo==="spellRemoval" || nomFuente==="Breaker the Magical Warrior";
+      if(rompe){
+        const cand=lista.map((l,i)=>({i,l,c:cartaDeLista(l),tapada:!!(l.position&0x0a)}))
+          .filter(x=>x.l.controller!==yo);
+        const conocidas=cand.filter(x=>!x.tapada).map(x=>{
+          const r=rolDe(x.c);
+          let p=valorCarta(x.c);
+          if(["equipSteal","revival"].includes(r)) p+=4;
+          if(efectoDependeDePermanecer(x.c)) p+=2.5;
+          return {...x,p};
+        }).sort((a,b)=>b.p-a.p);
+        const ocultas=cand.filter(x=>x.tapada);
+        const mejor=conocidas[0] ?? ocultas[0] ?? cand[0];
+        if(mejor){
+          traza(`objetivo ${nomFuente||"rimozione M/T"}: ${mejor.c.nombre||"backrow coperta"}`);
+          return {type:R.SELECT_CARD,indicies:[mejor.i]};
+        }
+      }
+    }
+
+    const esTributo = m.type===T.SELECT_TRIBUTE;
+    const esDescarte = m.type===T.SELECT_CARD && m.selects?.every(l=>l.location===2);
+    const puntuar = (l)=>{
+      const c = cartaDeLista(l);
+      let val = valorCarta(c);
+      const inf = infoDe(c);
+      if(esTributo || esDescarte){
+        // sacrificar/descartar lo que menos duela; Sinister vuelve sola
+        if(canon(c.nombre)==="Sinister Serpent") val = 0.1;
+        if(inf.rol==="chatarra") val -= 0.4;
+        return val;                            // menor es mejor
+      }
+      return -val - poder(c)/2000;             // destruir/robar lo más valioso
+    };
+    const orden = lista.map((l,i)=>({i, p:puntuar(l)})).sort((a,b)=>a.p-b.p);
+    if(n===0) orden.sort(()=>Math.random()-0.5);
+    const min = Math.max(1, m.min??1), max = Math.min(m.max??min, lista.length);
+    /* Si es un COSTE (sacrificar, descartar) se coge el mínimo. Si es un
+       BENEFICIO (buscar en el deck, recuperar del cementerio) se coge el
+       máximo: Thunder Dragon deja añadir dos copias y la IA cogía una. */
+    const deZonaOculta = lista.every(l=>[1,16,32].includes(l.location));
+    const beneficio = !esTributo && !esDescarte && deZonaOculta;
+    const cuantas = beneficio ? Math.max(min, max)
+                              : Math.min(Math.max(min,1), Math.max(max,1));
+    const desplaz = intento % Math.max(1, orden.length-cuantas+1);
+    const idx = orden.slice(desplaz, desplaz+cuantas).map(o=>o.i);
+    if(m.type===T.SELECT_UNSELECT_CARD)
+      return { type:R.SELECT_UNSELECT_CARD, index: (m.can_finish && intento>=lista.length) ? null : idx[0] };
+    return { type: esTributo?R.SELECT_TRIBUTE:R.SELECT_CARD, indicies: idx };
+  }
+
+  /* ══════════ POSICIÓN Y SÍ/NO ══════════ */
+  function posicion(m){
+    const P = X.OcgPosition;
+    const v = vistaDe(duel, yo, db, names);
+    const puede = p => m.positions & p;
+    if(n===0) return { type:R.SELECT_POSITION, position: puede(P.FACEUP_ATTACK)?P.FACEUP_ATTACK:P.FACEUP_DEFENSE };
+
+    /* Antes se comparaba el NÚMERO de monstruos, así que un Thousand-Eyes
+       Restrict acababa en defensa aunque el rival tuviera el campo vacío.
+       Lo que importa es si algo puede matarlo y si hay a quién pegar. */
+    const mio = { datos: db.get(m.code) ?? null, defensa:false, bocaAbajo:false };
+    const amenaza = v.monstruosRival.reduce((mx,c)=>
+      Math.max(mx, c.bocaAbajo ? 1500 : poder(c)), 0);
+    const campoRivalVacio = v.monstruosRival.length === 0;
+    const aguanta = atk(mio) > amenaza;
+
+    if((campoRivalVacio || aguanta) && puede(P.FACEUP_ATTACK))
+      return { type:R.SELECT_POSITION, position:P.FACEUP_ATTACK };
+    if(puede(P.FACEUP_DEFENSE) && def(mio) >= atk(mio))
+      return { type:R.SELECT_POSITION, position:P.FACEUP_DEFENSE };
+    if(puede(P.FACEUP_ATTACK)) return { type:R.SELECT_POSITION, position:P.FACEUP_ATTACK };
+    if(puede(P.FACEUP_DEFENSE)) return { type:R.SELECT_POSITION, position:P.FACEUP_DEFENSE };
+    return { type:R.SELECT_POSITION, position:P.FACEDOWN_DEFENSE };
+  }
+  function siNo(m, tipo){
+    if(n===0) return { type:tipo, yes: azar(.6) };
+    const v=vistaDe(duel,yo,db,names);
+    const arriba = duel.cadena?.[duel.cadena.length-1] ?? null;
+    const codeFuente = m.code ?? arriba?.code ?? efectoPendiente?.code ?? null;
+    const nom=canon(names[codeFuente]?.name ?? "");
+
+    if(nom==="Dust Tornado"){
+      /* Il secondo effetto di Dust Tornado arriva come SELECT_YESNO senza
+         code carta. Lo identifichiamo dalla catena e diciamo sì solo se
+         abbiamo davvero una M/T in mano e uno slot libero da usare. */
+      const mtInMano=v.mano.filter(c=>((c.datos?.type??0)&(0x2|0x4))!==0);
+      const slotLiberi=Math.max(0,5-v.backrow.length);
+      const utile=slotLiberi>0 && mtInMano.length>0;
+      traza(`Dust Tornado: ${utile?"setta una M/T":"non setta"}`,
+            { mtInMano:mtInMano.map(c=>c.nombre), slotLiberi });
+      return { type:tipo, yes:utile };
+    }
+
+    if(nom==="Sinister Serpent") return { type:tipo, yes:true };
+
+    if(nom==="D.D. Warrior Lady"){
+      const b=duel.ultimaBatalla;
+      if(!b) return { type:tipo, yes:false };
+      const a=b.attackerUid ? duel.cards.get(b.attackerUid) : null;
+      const t=b.targetUid ? duel.cards.get(b.targetUid) : null;
+      const mia = [a,t].find(c=>c?.controller===yo && canon(names[c.code]?.name)==="D.D. Warrior Lady");
+      const otro = mia===a ? t : mia===t ? a : null;
+      if(!mia || !otro) return { type:tipo, yes:false };
+      const oc={code:otro.code,nombre:names[otro.code]?.name??"",datos:db.get(otro.code)??null,
+                bocaAbajo:false,defensa:!!(otro.position&0x0c)};
+      const miaMuere = mia===a ? b.attackerDestroyed : b.targetDestroyed;
+      const merece = miaMuere || atk(oc)>=1600 || valorCarta(oc)>=1.2;
+      traza(`D.D. Warrior Lady: ${merece?"destierra":"conserva"}`,
+            { rival:oc.nombre, atk:atk(oc), miaMuere });
+      return { type:tipo, yes:merece };
+    }
+
+    if(nom==="Gilasaursus" || nom==="Gilasaurus"){
+      const mejor=[...v.cementerio].filter(c=>c.datos?.type&1)
+        .sort((a,b)=>(valorCarta(b)+atk(b)/2000)-(valorCarta(a)+atk(a)/2000))[0];
+      return { type:tipo, yes:!!mejor && (atk(mejor)>=1400 || valorCarta(mejor)>=1.1) };
+    }
+
+    if(nom==="Night Assailant"){
+      const recuperable=v.cementerio.some(c=>c.datos?.type&0x200000);
+      return { type:tipo, yes:recuperable };
+    }
+
+    if(nom==="Black Luster Soldier - Envoy of the Beginning")
+      return { type:tipo, yes:true };
+
+    /* Per gli effetti non ancora classificati restiamo conservativi rispetto
+       alla vecchia IA: accettiamo l'effetto, ma lo segnaliamo nel log così
+       i casi reali possono essere trasformati in regole specifiche. */
+    traza(`effetto opzionale non classificato: ${nom||m.code} → sì`);
+    return { type:tipo, yes:true };
+  }
+
+  /* ══════════ ENTRADA ══════════ */
+  return function decidir(m, intento=0){
+    switch(m.type){
+      case T.SELECT_IDLECMD:   return mainPhase(m, intento);
+      case T.SELECT_BATTLECMD: return battlePhase(m, intento);
+      case T.SELECT_CHAIN:     return cadena(m, intento);
+      case T.SELECT_CARD:
+      case T.SELECT_TRIBUTE:
+      case T.SELECT_UNSELECT_CARD: return elegirCartas(m, intento);
+      case T.ANNOUNCE_CARD: {
+        /* Un jugador conoce su propio mazo: se declara la carta que más
+           copias le quedan, que es la jugada correcta con Archfiend's Oath. */
+        const mazo = duel.zones[yo]?.[1] ?? [];
+        const cuenta = new Map();
+        for(const c of mazo) if(c) cuenta.set(c.code, (cuenta.get(c.code)||0)+1);
+        const orden=[...cuenta.entries()].sort((a,b)=>b[1]-a[1]);
+        for(const [code] of orden){
+          const d=db.get(code); if(!d) continue;
+          let vale=true;
+          try{ vale = X.cardMatchesOpcode(d, m.opcodes); }catch(e){ vale=true; }
+          if(vale){ traza(`declara ${names[code]?.name ?? code}`); return { type:R.ANNOUNCE_CARD, card:code }; }
+        }
+        return null;
+      }
+      case T.SELECT_POSITION:  return posicion(m);
+      case T.SELECT_EFFECTYN:  return siNo(m, R.SELECT_EFFECTYN);
+      case T.SELECT_YESNO:     return siNo(m, R.SELECT_YESNO);
+      default: return null;    // lo demás lo resuelve el piloto genérico
+    }
+  };
+}
+
+return {crearCerebro, NIVELES};
+})();
+const View = (()=>{
+/* ════════════════════════════════════════════════════════════
+   CAPA VISUAL — no sabe nada de ocgcore. Consume eventos.
+   ════════════════════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+/* Traducción: si no hay módulo de idiomas cargado (pruebas de node), el
+   texto pasa tal cual. Ver src/i18n.js. */
+const T = s => (globalThis.__T ? globalThis.__T(s) : s);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const L = { DECK:1, HAND:2, MZONE:4, SZONE:8, GRAVE:16, REMOVED:32, EXTRA:64, FZONE:256 };
+const ZKEY = { [L.DECK]:"deck", [L.HAND]:"hand", [L.MZONE]:"m", [L.SZONE]:"st",
+               [L.GRAVE]:"gy", [L.REMOVED]:"banish", [L.EXTRA]:"extra", [L.FZONE]:"field" };
+const ATTRCOL = { 1:["#6b2f1d","#2a0f08","FUEGO"], 2:["#1f4f68","#0a1e28","AGUA"],
+  4:["#46522c","#181d0e","TIERRA"], 8:["#26513f","#0d1f18","VIENTO"],
+  16:["#7a6a3a","#2a240f","LUZ"], 32:["#412croak","#170b22","OSCURIDAD"],
+  64:["#4a3a5a","#1a1020","DIVINO"] };
+ATTRCOL[32] = ["#412a5e","#170b22","OSCURIDAD"];
+const T_MONSTER=0x1, T_SPELL=0x2, T_TRAP=0x4, T_FUSION=0x40, T_FIELD=0x80000;
+const IMG_BASE = "https://images.ygoprodeck.com/images/cards/";
+
+let grid, layer, DUEL, DB, NAMES, ME=0, useImages=true;
+/* Orden visual de tu mano. Es SOLO de la vista: el motor mantiene su
+   propio orden y no se toca, porque cambiarlo desincronizaría todo. */
+let ordenMano = [];
+function manoOrdenada(arr){
+  const vivos = arr.map(c=>c.uid);
+  ordenMano = ordenMano.filter(u=>vivos.includes(u));
+  for(const u of vivos) if(!ordenMano.includes(u)) ordenMano.push(u);
+  return [...arr].sort((a,b)=>ordenMano.indexOf(a.uid)-ordenMano.indexOf(b.uid));
+}
+/* Colocación provisional: al soltar una carta sobre una zona se queda ahí
+   mientras decides invocar/colocar/activar. Si cancelas, vuelve a la mano.
+   Antes volvía a la mano al instante y luego reaparecía en el campo, y
+   parecía que la suelta no había funcionado. */
+/* Cartas que el motor ha enseñado (Trap Dustshoot y compañía). Se sacan
+   de la mano al centro del tablero, boca arriba y grandes, y vuelven a
+   taparse solas cuando termina la cadena. */
+let revelados = new Set();
+function revelar(uids){
+  revelados = new Set(uids ?? []);
+  layoutAll();
+}
+function ocultarReveladas(){
+  if(!revelados.size) return;
+  revelados = new Set();
+  layoutAll();
+}
+let previa = null;   // {uid, owner, zone, slot}
+function previaSuelta(uid, owner, zone, slot){
+  previa = { uid, owner:Number(owner), zone, slot:Number(slot) };
+  layoutAll();
+}
+function quitarPrevia(recolocar=true){
+  if(!previa) return;
+  previa = null;
+  if(recolocar) layoutAll();
+}
+function moverEnMano(uid, destino){
+  const i = ordenMano.indexOf(uid);
+  if(i<0) return;
+  ordenMano.splice(i,1);
+  ordenMano.splice(Math.max(0,Math.min(destino, ordenMano.length)), 0, uid);
+  layoutAll();
+}
+const els = new Map(), zoneEls = {};
+
+/* Moneda al aire: la cara dorada es tuya, la roja del rival. */
+async function sorteo(empiezasTu){
+  const cap=document.getElementById("coin");
+  cap.innerHTML=`<div class="coinWrap"><div class="coinFace"></div></div>
+                 <div class="coinTxt">${T("Sorteo…")}</div>`;
+  cap.style.display="flex";
+  const moneda=cap.querySelector(".coinWrap");
+  moneda.classList.add("girando");
+  await sleep(1500);
+  moneda.classList.remove("girando");
+  moneda.classList.add(empiezasTu ? "cara" : "cruz");
+  cap.querySelector(".coinTxt").textContent = T(empiezasTu ? "Empiezas tú" : "Empieza el rival");
+  cap.querySelector(".coinTxt").style.color = empiezasTu ? "var(--gold)" : "#ff8f7a";
+  await sleep(1400);
+  cap.style.opacity="0";
+  await sleep(350);
+  cap.style.display="none"; cap.style.opacity="";
+}
+function initView({ duel, db, names, me=0, images=true }){
+  DUEL=duel; DB=db; NAMES=names; ME=me; useImages=images;
+  grid=$("#grid"); layer=$("#cardLayer");
+  buildBoard();
+  fitBoard();
+  window.addEventListener("resize", ()=>{ fitBoard(); layoutAll(true); });
+}
+function setImages(on){ useImages=on; for(const [,el] of els) el.dataset.code=""; layoutAll(true); }
+
+let zoneViewHandler=null;
+function setZoneViewHandler(fn){ zoneViewHandler=fn; }
+function openZoneView(title, cards, onPick){
+  const v=document.getElementById("zoneview");
+  v.innerHTML=`<div class="zvhead"><span>${T(title)}</span>
+    <button class="zvclose">${T("Cerrar")}</button></div><div class="zvgrid"></div>`;
+  const g=v.querySelector(".zvgrid");
+  if(!cards.length) g.innerHTML=`<div class="zvempty">${T("No hay cartas aquí")}</div>`;
+  for(const c of cards){
+    const d=document.createElement("div");
+    d.className="zvcard"+(onPick?" pickable":"");
+    d.innerHTML=`<div class="card" style="position:static;width:100%;height:100%">
+      <div class="inner"><div class="face front">${frontHTML(c.code)}</div></div></div>`;
+    d.onmouseenter=()=>showDetail(c.code);
+    if(onPick) d.onclick=()=>{ onPick(c); };
+    g.appendChild(d);
+  }
+  v.querySelector(".zvclose").onclick=closeZoneView;
+  v.style.display="flex";
+}
+let alCerrarVisor=null;
+function setZoneViewClose(fn){ alCerrarVisor=fn; }
+function closeZoneView(){
+  document.getElementById("zoneview").style.display="none";
+  const f=alCerrarVisor; if(f) setTimeout(f,0);
+}
+
+function slot(owner, zone, i, cls, label){
+  const d=document.createElement("div");
+  d.className="slot "+(cls||"");
+  d.dataset.owner=owner; d.dataset.zone=zone; d.dataset.slot=i;
+  if(label){ d.classList.add("empty-label"); d.dataset.label=T(label); }
+  if(zone==="gy"||zone==="extra"||zone==="banish"){
+    d.classList.add("browsable");
+    d.addEventListener("click",()=>zoneViewHandler?.(owner, zone));
+  }
+  /* La casilla también responde al clic: si fallas la carta por unos píxeles
+     —declarando un ataque, sobre todo— el clic sigue valiendo. */
+  if(zone==="m"||zone==="st"||zone==="field"){
+    d.classList.add("hitzona");
+    d.addEventListener("click",()=>{
+      if(dragging) return;
+      const loc = zone==="m" ? L.MZONE : zone==="st" ? L.SZONE : L.FZONE;
+      const c = DUEL?.zones?.[owner]?.[loc]?.[i];
+      if(c) clickHandler?.(c);
+    });
+  }
+  if(["deck","gy","extra","banish"].includes(zone)) d.classList.add("contable");
+  zoneEls[`${owner}:${zone}:${i}`]=d; grid.appendChild(d); return d;
+}
+function buildBoard(){
+  grid.innerHTML=""; const foe=1-ME;
+  const blank=()=>{ const b=document.createElement("div"); b.className="slot blank"; grid.appendChild(b); };
+  /* El lado del rival es el tuyo girado 180°, como dos tapetes enfrentados.
+     Por eso hay NUEVE columnas y no ocho: con ocho, poner las desterradas
+     del rival pegadas a su cementerio desplazaba sus monstruos una casilla
+     y las dos filas dejaban de mirarse de frente. Con la columna extra a
+     cada lado, monstruos y M/T quedan enfrentados y cada cementerio tiene
+     sus desterradas al lado. */
+  blank();
+  slot(foe,"deck",0,"special","Deck");
+  for(let i=4;i>=0;i--) slot(foe,"st",i,"st","M/T");
+  slot(foe,"extra",0,"special","Extra");
+  blank();
+
+  slot(foe,"banish",0,"banish","Desterradas");
+  slot(foe,"gy",0,"special","Cementerio");
+  for(let i=4;i>=0;i--) slot(foe,"m",i,"","Monstruo");
+  slot(foe,"field",0,"special","Campo");
+  blank();
+
+  const dv=document.createElement("div"); dv.className="divider"; grid.appendChild(dv);
+
+  blank();
+  slot(ME,"field",0,"special","Campo");
+  for(let i=0;i<5;i++) slot(ME,"m",i,"","Monstruo");
+  slot(ME,"gy",0,"special","Cementerio");
+  slot(ME,"banish",0,"banish","Desterradas");
+
+  blank();
+  slot(ME,"extra",0,"special","Extra");
+  for(let i=0;i<5;i++) slot(ME,"st",i,"st","M/T");
+  slot(ME,"deck",0,"special","Deck");
+  blank();
+}
+const nameOf = c => NAMES[c]?.name ?? `#${c}`;
+const textOf = c => (NAMES[c]?.desc ?? "");
+const artCode = c => (DB.get(c)?.alias || c);   // las variantes GOAT usan el arte del original
+
+/* La imagen oficial YA es la carta entera (marco, nombre, ATK/DEF).
+   Dibujar encima un marco propio solo la ensuciaba. Si la imagen no carga
+   —sin internet— se muestra debajo una ficha mínima como respaldo. */
+function frontHTML(code){
+  const d=DB.get(code);
+  const mon=!!(d?.type & T_MONSTER);
+  const [c1,c2,attr] = !d ? ["#333","#111",""]
+    : mon ? (ATTRCOL[d.attribute] ?? ["#4a4a4a","#1a1a1a",""])
+    : (d.type & T_SPELL) ? ["#14544c","#062420","MÁGICA"] : ["#5c1f42","#26081a","TRAMPA"];
+  const respaldo = `<div class="fallback" style="background:linear-gradient(155deg,${c1},${c2})">
+      <span class="fbname">${nameOf(code)}</span>
+      ${mon?`<span class="fbstats">${d.attack}/${d.defense}</span>
+             <span class="fblv">${"★".repeat(Math.min(d.level||0,8))}</span>`
+           :`<span class="fbstats">${attr}</span>`}
+    </div>`;
+  const img = useImages
+    ? `<img class="cimg" src="${IMG_BASE}${artCode(code)}.jpg" loading="lazy"
+         onload="this.parentNode.classList.add('hasimg')">`
+    : "";
+  return respaldo + img;
+}
+function classOf(code){
+  const d=DB.get(code); if(!d) return "";
+  if(d.type & T_FUSION) return "fusion";
+  if(d.type & T_SPELL) return "spell";
+  if(d.type & T_TRAP) return "trap";
+  return "";
+}
+function elFor(card){
+  let el=els.get(card.uid);
+  if(!el){
+    el=document.createElement("div");
+    el.className="card "+classOf(card.code);
+    el.dataset.uid=card.uid;
+    el.innerHTML=`<div class="shake"><div class="inner">
+      <div class="face front"></div>
+      <div class="face back"><img src="${CARD_BACK}" alt=""></div></div></div>`;
+    layer.appendChild(el); els.set(card.uid, el); wire(el, card);
+  }
+  if(el.dataset.code !== String(card.code)){
+    el.querySelector(".face.front").innerHTML = frontHTML(card.code);
+    el.className = "card "+classOf(card.code);
+    el.dataset.code = card.code;
+  }
+  return el;
+}
+const isFD = p => !!(p & 0x0a);
+const isDef= p => !!(p & 0x0c);
+const TILT=11;
+
+function colocarFases(){
+  const c=$("#fasesCentro"), st=document.getElementById("stage"),
+        dv=grid?.querySelector(".divider");
+  if(!c||!st||!dv) return;
+  const r=dv.getBoundingClientRect(), rs=st.getBoundingClientRect();
+  c.style.top = (r.top - rs.top + r.height/2 - c.offsetHeight/2) + "px";
+}
+function fitBoard(){
+  const st=document.getElementById("stage"), pl=document.getElementById("plane");
+  if(!st||!pl||!grid) return;
+  const css=getComputedStyle(st);
+  /* clientWidth include il padding. Ora che su desktop esiste una corsia
+     laterale riservata alle azioni, contare quel padding come spazio utile
+     riporterebbe esattamente il bug: il tavolo verrebbe ingrandito dentro
+     un'area che in realtà non può usare. */
+  const padX=(parseFloat(css.paddingLeft)||0)+(parseFloat(css.paddingRight)||0);
+  const padY=(parseFloat(css.paddingTop)||0)+(parseFloat(css.paddingBottom)||0);
+  const availW=Math.max(0,st.clientWidth-padX-24);
+  const availH=Math.max(0,st.clientHeight-padY-16);
+  const w=grid.offsetWidth, h=grid.offsetHeight;
+  if(!w||!h) return;
+  /* Debajo del tablero cuelga la mano. Reservar "un 20% más" era un número
+     inventado que en el móvil se quedaba corto y las cartas se salían por
+     abajo: ahora se reserva EXACTAMENTE lo que asoma, que es alto de carta
+     por el trozo visible. */
+  const CW = parseFloat(getComputedStyle(document.documentElement)
+                .getPropertyValue("--cw")) || 116;
+  const esc = parseFloat(getComputedStyle(document.documentElement)
+                .getPropertyValue("--mano-mia")) || 1;
+  const cuelga = CW*1.46*0.80*esc;
+  /* Su un desktop ampio non portiamo più il tavolo al 100% fisso: 92%
+     mantiene un po' di respiro attorno alle zone laterali e rende più
+     semplice cliccare Cimitero/Extra/Desterrate senza effetto "zoomato". */
+  const desktop = window.matchMedia("(min-width:1251px) and (pointer:fine)").matches;
+  const maxScale = desktop ? 0.92 : 1;
+  const k=Math.min(maxScale, availW/w, availH/(h + cuelga));
+  pl.style.transform=`scale(${Math.max(0.1,k).toFixed(3)}) rotateX(var(--tilt))`;
+  requestAnimationFrame(colocarFases);
+}
+function layoutAll(instant){
+  const seen=new Set();
+  /* Medidas y escalas, una sola vez por repintado. Las escalas de mano
+     salen del CSS para que el móvil pueda agrandar TU mano y encoger la
+     del rival sin tocar el código. */
+  const raiz = getComputedStyle(document.documentElement);
+  const CW = parseFloat(raiz.getPropertyValue("--cw")) || 116;
+  const ESC_MIA   = parseFloat(raiz.getPropertyValue("--mano-mia"))   || 1;
+  const ESC_RIVAL = parseFloat(raiz.getPropertyValue("--mano-rival")) || 1;
+  for(const p of [0,1]) for(const loc of [L.DECK,L.HAND,L.GRAVE,L.REMOVED,L.EXTRA,L.MZONE,L.SZONE,L.FZONE]){
+    let arr=DUEL.zones[p][loc]; if(!arr) continue;
+    if(loc===L.HAND && p===ME) arr = manoOrdenada(arr.filter(Boolean));
+    arr.forEach((card,idx)=>{
+      if(!card) return; seen.add(card.uid);
+      const el=elFor(card);
+      if(el.style.display==="none") el.style.display="";
+      el.classList.remove("apilada");
+      el.style.transition = instant ? "none" : "transform .48s var(--ease), opacity .3s";
+      const mine = card.controller===ME;
+      let x=0,y=0,rz=0,rx=0,tz=0,sc=1,z=10;
+      const enPrevia = !!(previa && previa.uid===card.uid && loc===L.HAND);
+      const revelada = revelados.has(card.uid);
+      if(revelada && loc===L.HAND && !mine){
+        // en fila, en el centro del tablero y a tamaño legible
+        const grupo = arr.filter(c=>c && revelados.has(c.uid));
+        const k = grupo.indexOf(card), n2 = Math.max(1, grupo.length);
+        const paso = Math.min(CW*1.06, (grid.offsetWidth-CW)/n2);
+        x = grid.offsetWidth/2 - CW/2 + (k-(n2-1)/2)*paso;
+        y = grid.offsetHeight*0.16;
+        tz = 220; z = 400 + k; sc = 1.06;
+      } else if(enPrevia){
+        const p2=zonePos(previa.owner, previa.zone, previa.slot);
+        x=p2.x; y=p2.y; tz=26; z=210;
+      } else if(loc===L.HAND){
+        /* La mano cuelga POR DEBAJO del tablero, no encima. Antes se
+           dibujaba dentro del campo y con seis cartas tapaba la fila de
+           M/T y media de monstruos: no se veía lo que ibas a jugar.
+           Al pasar el ratón (o el dedo) la carta se levanta y se lee
+           entera, así que basta con asomar dos tercios. */
+        const CH = CW*1.46;
+        sc = mine ? ESC_MIA : ESC_RIVAL;
+        const n=arr.length, off=idx-(n-1)/2;
+        const spread=Math.min(CW*0.80*sc, (grid.offsetWidth*0.62)/Math.max(n,1));
+        x = grid.offsetWidth/2 - CW/2 + off*spread;
+        const arc=off*off*2.2;
+        /* Tu mano se dibuja más grande y asomando más; la del rival, más
+           pequeña y apenas asomando: es información que no puedes usar. */
+        y = mine ? grid.offsetHeight - CH*(0.16+0.16*sc) + arc
+                 : -CH*(0.30+0.30*sc) - arc;
+        rz = (mine?1:-1)*off*2.6; rx=-TILT; tz=mine?90:110; z=50+idx;
+      } else if(loc===L.DECK||loc===L.GRAVE||loc===L.EXTRA||loc===L.REMOVED){
+        /* Solo se dibujan las cartas de arriba del montón. Antes se
+           pintaban las 40 y sus sombras se sumaban hasta formar una
+           mancha negra (y costaba rendimiento para nada). */
+        const desdeArriba = arr.length-1-idx;
+        el.style.display = desdeArriba > 3 ? "none" : "";
+        if(desdeArriba > 3) return;
+        el.classList.toggle("apilada", desdeArriba > 0);
+        const p2=zonePos(card.controller, ZKEY[loc], 0);
+        const k = Math.min(desdeArriba, 3);
+        x=p2.x - k*1.6; y=p2.y - k*2.2; tz=-k*0.5; z=10-k;
+      } else {
+        const [zk, zi] = casillaDe(loc, idx);
+        const p2=zonePos(card.controller, zk, zi);
+        x=p2.x; y=p2.y;
+        // girar 90° solo monstruos en defensa; una M/T colocada llega con el
+        // bit de defensa puesto y se veía tumbada sin motivo
+        if(loc===L.MZONE && isDef(card.position)) rz=90;
+        if(card.lift){ tz=40; }
+      }
+      el.style.zIndex=z;
+      el.style.transform=`translate3d(${x}px,${y}px,${tz}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;
+      /* La visibilidad depende de la ZONA, no de los bits de posición.
+         El core marca como "boca abajo" todo lo que está en una mano, así
+         que una carta devuelta desde el cementerio (Magician of Faith)
+         llegaba con posición 10 y se pintaba del revés en tu propia mano. */
+      const hidden = loc===L.HAND ? !mine
+                   : (loc===L.DECK || loc===L.EXTRA) ? true
+                   : isFD(card.position);
+      /* Las cartas de un montón no capturan el ratón: así el hover y el clic
+         llegan a la casilla, que es quien enseña el contador y abre el visor.
+         Con la del rival encima, el contador de su mazo no salía nunca. */
+      el.classList.toggle("enMonton",
+        loc===L.DECK||loc===L.GRAVE||loc===L.EXTRA||loc===L.REMOVED);
+      el.classList.toggle("facedown", (enPrevia || revelada) ? false : hidden);
+      el.classList.toggle("colocando", enPrevia);
+      el.classList.toggle("revelada", revelada);
+      el.classList.toggle("in-hand", loc===L.HAND && mine && !enPrevia);
+      el.classList.toggle("mano-rival", loc===L.HAND && !mine && !revelada);
+      el.classList.toggle("mine", mine);
+    });
+  }
+  for(const [uid,el] of els) if(!seen.has(uid)){ el.remove(); els.delete(uid); }
+  refreshLabels();
+}
+/* Con las reglas de 2005 el Field Spell no está en FZONE: el motor lo pone
+   en el puesto 5 de la zona de magias y trampas. Sin esta traducción se
+   pintaba en la esquina superior izquierda del tablero, fuera de sitio, y
+   la casilla "Campo" no se ocupaba nunca. */
+function casillaDe(loc, idx){
+  if(loc===L.SZONE && idx===5) return ["field", 0];
+  return [ZKEY[loc], idx];
+}
+function zonePos(owner, zone, i){
+  const z=zoneEls[`${owner}:${zone}:${i}`];
+  return z ? {x:z.offsetLeft, y:z.offsetTop} : {x:0,y:0};
+}
+const LOCNUM={deck:1, gy:16, extra:64, banish:32};
+function pintarContadores(){
+  for(const k in zoneEls){
+    const [p,z] = k.split(":");
+    const loc = LOCNUM[z]; if(loc===undefined) continue;
+    const n=(DUEL.zones[p]?.[loc] ?? []).length;
+    zoneEls[k].dataset.n = n;
+    zoneEls[k].classList.toggle("conCartas", n>0);
+  }
+}
+function refreshLabels(){
+  const occ=new Set();
+  for(const p of [0,1]) for(const loc of [L.MZONE,L.SZONE,L.FZONE,L.DECK,L.GRAVE,L.EXTRA]){
+    const a=DUEL.zones[p][loc]; if(!a) continue;
+    const slotted = loc===L.MZONE||loc===L.SZONE||loc===L.FZONE;
+    a.forEach((c,i)=>{
+      if(!c) return;
+      const [zk, zi] = casillaDe(loc, i);
+      occ.add(`${p}:${zk}:${slotted?zi:0}`);
+    });
+  }
+  for(const k in zoneEls) zoneEls[k].classList.toggle("empty-label", !occ.has(k));
+  pintarContadores();
+}
+
+/* ── historial visual ──
+   Miniaturas de lo que se ha jugado, en orden. El log descargable es para
+   depurar; esto es para enterarte de qué pasó mientras mirabas otra cosa. */
+const HISTORIAL_MAX = 24;
+function alHistorial(code, mia, tipo){
+  const z = document.getElementById("historial");
+  if(!z || !code) return;
+  const d = document.createElement("div");
+  d.className = "hcarta " + (mia ? "mia" : "suya");
+  d.dataset.tipo = tipo ?? "";
+  d.title = `${nameOf(code)} — ${T(mia?"tú":"rival")}`;
+  d.innerHTML = useImages
+    ? `<img src="${IMG_BASE}${artCode(code)}.jpg" loading="lazy" alt="">`
+    : `<span class="hnom">${nameOf(code)}</span>`;
+  d.onmouseenter = ()=>showDetail(code);
+  d.onclick = ()=>showDetail(code);
+  z.appendChild(d);
+  while(z.children.length > HISTORIAL_MAX) z.removeChild(z.firstChild);
+  z.scrollTop = z.scrollHeight; z.scrollLeft = z.scrollWidth;
+}
+
+/* ── panel de detalle (izquierda) ── */
+function showDetail(code){
+  const d=DB.get(code); if(!d) return;
+  const mon=!!(d.type & T_MONSTER);
+  const attr = T(mon ? (ATTRCOL[d.attribute]?.[2] ?? "") : (d.type & T_SPELL ? "Carta Mágica":"Carta de Trampa"));
+  const img = useImages ? `<img class="dimg" src="${IMG_BASE}${artCode(code)}.jpg"
+      onerror="this.style.display='none'">` : "";
+  $("#detail").innerHTML = `${img}
+    <h3>${nameOf(code)}</h3>
+    <div class="dmeta">${mon ? `${attr} · ${T("Nivel "+d.level)}` : attr}</div>
+    ${mon?`<div class="dstats"><span>ATK ${d.attack}</span><span>DEF ${d.defense}</span></div>`:""}
+    <div class="dtext">${textOf(code).replace(/\r?\n/g,"<br>")}</div>`;
+}
+/* ── interacción ── */
+let clickHandler=null, dropHandler=null, dragFilter=null, arrastrable=false;
+function setHandlers({ onClick, onDrop, canDrag, arrastre=false }={}){
+  clickHandler=onClick??null; dropHandler=onDrop??null; dragFilter=canDrag??null;
+  /* El arrastre solo se arma en Main Phase. Fuera de ahí, tocar una carta de
+     la mano tiene que ser un clic limpio (elegir descarte, elegir objetivo):
+     antes salía el fantasma de arrastre y confundía. */
+  arrastrable=!!arrastre;
+}
+function markTargets(uids){
+  for(const [uid,el] of els) el.classList.toggle("targetable", uids.has(uid));
+}
+function markDraggable(uids){
+  for(const [uid,el] of els) el.classList.toggle("playable", uids.has(uid));
+}
+/* Cartas ya en el campo cuyo efecto se puede activar ahora mismo.
+   Se distingue de "jugable desde la mano" porque es lo que más se
+   pasa por alto: los efectos de monstruo. */
+function markAtacadas(uids){
+  for(const [uid,el] of els) el.classList.toggle("gastada", uids.has(uid));
+}
+function markUsable(uids){
+  for(const [uid,el] of els){
+    const on = uids.has(uid);
+    el.classList.toggle("usable", on);
+    let insignia = el.querySelector(".fx");
+    if(on && !insignia){
+      insignia=document.createElement("div");
+      insignia.className="fx"; insignia.textContent="✦";
+      el.appendChild(insignia);
+    } else if(!on && insignia) insignia.remove();
+  }
+}
+function wire(el, card){
+  el.addEventListener("pointerenter",()=>{
+    const visible = revelados.has(card.uid);      // enseñada por un efecto
+    const hidden = !visible && isFD(card.position) && card.controller!==ME;
+    const inDeck = !visible && (card.location===L.DECK
+                 || (card.location===L.EXTRA && card.controller!==ME)
+                 || (card.location===L.HAND && card.controller!==ME));
+    if(hidden||inDeck) return;
+    showDetail(card.code);
+  });
+  el.addEventListener("pointerdown",e=>{
+    if(arrastrable && card.location===L.HAND && card.controller===ME){
+      e.preventDefault(); startDrag(card, e, !!dragFilter?.(card));
+    }
+  });
+  el.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(dragging) return;
+    if([L.GRAVE,L.EXTRA,L.REMOVED].includes(card.location)){
+      const z = card.location===L.GRAVE ? "gy" : card.location===L.EXTRA ? "extra" : "banish";
+      zoneViewHandler?.(card.controller, z);
+      return;
+    }
+    clickHandler?.(card);
+  });
+}
+/* arrastre */
+let dragging=null;
+const ghost = () => $("#ghost");
+function startDrag(card, e, jugable=true){
+  /* Si había otra carta posada esperando decisión, se cancela: el menú de
+     antes ya no tiene sentido y dejarlo abierto jugaba la carta equivocada. */
+  closeChoice(); quitarPrevia();
+  dragging={card, moved:false, jugable};
+  card.hover=false;
+  const g=ghost();
+  g.innerHTML=`<div class="card" style="position:static;width:100%;height:100%">
+    <div class="inner"><div class="face front">${frontHTML(card.code)}</div></div></div>`;
+  g.style.display="block"; moveGhost(e);
+  els.get(card.uid).classList.add("dragging");
+  if(jugable){
+    const d=DB.get(card.code);
+    const kind = (d.type & T_MONSTER) ? "m" : "st";
+    for(let i=0;i<5;i++) zoneEls[`${ME}:${kind}:${i}`]?.classList.add("drop-ok");
+    // un Field Spell también se puede soltar en la casilla de Campo
+    if(d.type & T_FIELD) zoneEls[`${ME}:field:0`]?.classList.add("drop-ok");
+  }
+  window.addEventListener("pointermove",onMove);
+  window.addEventListener("pointerup",onUp);
+}
+function moveGhost(e){ const g=ghost(); g.style.left=e.clientX+"px"; g.style.top=e.clientY+"px"; }
+function onMove(e){
+  if(!dragging) return; dragging.moved=true; moveGhost(e);
+  document.querySelectorAll(".slot.drop-hot").forEach(s=>s.classList.remove("drop-hot"));
+  const t=slotUnder(e); if(t?.classList.contains("drop-ok")) t.classList.add("drop-hot");
+}
+/* Zona de suelta generosa: en vez de exigir que el cursor caiga dentro del
+   hueco, buscamos la zona válida cuyo centro esté más cerca, con margen. */
+function slotUnder(e){
+  let best=null, bestD=Infinity;
+  for(const k in zoneEls){
+    const z=zoneEls[k];
+    if(!z.classList.contains("drop-ok")) continue;
+    const r=z.getBoundingClientRect();
+    const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const d=Math.hypot(e.clientX-cx, e.clientY-cy);
+    if(d<bestD){ bestD=d; best=z; }
+  }
+  // radio de tolerancia: ancho y medio de carta
+  const lim=(best?best.getBoundingClientRect().width:110)*1.6;
+  return bestD<=lim ? best : null;
+}
+function indiceEnMano(e){
+  // ¿sobre qué hueco de la mano se ha soltado?
+  const mias=[...els.entries()].filter(([uid,el])=>el.classList.contains("in-hand"))
+    .map(([uid,el])=>({uid, x:el.getBoundingClientRect().left + el.offsetWidth/2}))
+    .sort((a,b)=>a.x-b.x);
+  if(!mias.length) return null;
+  let i=0;
+  while(i<mias.length && e.clientX > mias[i].x) i++;
+  return { indice:i, alturaOk: e.clientY > (window.innerHeight||800)*0.62 };
+}
+function onUp(e){
+  const d=dragging; if(!d) return;
+  window.removeEventListener("pointermove",onMove);
+  window.removeEventListener("pointerup",onUp);
+  ghost().style.display="none";
+  els.get(d.card.uid)?.classList.remove("dragging");
+  const t=slotUnder(e);
+  document.querySelectorAll(".slot").forEach(s=>s.classList.remove("drop-ok","drop-hot"));
+  dragging=null;
+  if(t && t.classList.contains("slot") && String(t.dataset.owner)===String(ME)){
+    // se queda donde la has soltado mientras eliges qué hacer con ella
+    previaSuelta(d.card.uid, t.dataset.owner, t.dataset.zone, +t.dataset.slot);
+    dropHandler?.(d.card, t.dataset.zone, +t.dataset.slot, e.clientX, e.clientY);
+    return;
+  }
+  // soltada sobre la propia mano: reordenar
+  const dest = d.moved ? indiceEnMano(e) : null;
+  if(dest && dest.alturaOk){ moverEnMano(d.card.uid, dest.indice); return; }
+  layoutAll();
+}
+/* menú contextual en el punto de suelta */
+function choiceMenu(x, y, title, options){
+  const m=$("#choice");
+  m.innerHTML=`<div class="ctitle">${T(title)}</div>`;
+  for(const o of options){
+    const b=document.createElement("button");
+    b.className="cbtn"+(o.primary?" primary":"");
+    b.innerHTML=`<span class="cico">${o.icon??"•"}</span><span>${T(o.label)}</span>`;
+    b.onclick=()=>{ m.style.display="none"; o.run(); };
+    m.appendChild(b);
+  }
+  m.style.display="block";
+  m.style.left=Math.min(x, (window.innerWidth||1400)-230)+"px";
+  m.style.top =Math.min(y, (window.innerHeight||800)-170)+"px";
+}
+function closeChoice(){ $("#choice").style.display="none"; }
+
+/* Final del duelo: pantalla completa, no un menú de tres líneas. */
+async function pantallaFinal({ ganaste, motivo, lpMio, lpRival, turnos,
+                                      avatarMio, avatarRival, nombreRival, onNuevo }){
+  const c=document.getElementById("fin");
+  if(!c) return;
+  c.className = ganaste ? "gana" : "pierde";
+  c.innerHTML=`
+    <div class="finLuz"></div>
+    <div class="finCaja">
+      <div class="finTitulo">${T(ganaste?"VICTORIA":"DERROTA")}</div>
+      <div class="finSub">${T(motivo??"")}</div>
+      <div class="finDuelistas">
+        <div class="finD ${ganaste?"gana":""}">
+          ${avatarMio?.src?`<img src="${avatarMio.src}" alt="">`:""}
+          <span class="finN">${avatarMio?.nombre??T("Tú")}</span>
+          <span class="finLP">${lpMio} LP</span>
+        </div>
+        <div class="finVs">VS</div>
+        <div class="finD ${ganaste?"":"gana"}">
+          ${avatarRival?.src?`<img src="${avatarRival.src}" alt="">`:""}
+          <span class="finN">${avatarRival?.nombre??T("Oponente")}</span>
+          <span class="finLP">${lpRival} LP</span>
+        </div>
+      </div>
+      <div class="finDatos">${T(`${turnos} turnos`)}${nombreRival?` · ${nombreRival}`:""}</div>
+      <div class="finBotones">
+        <button class="finBtn primario">${T("Nuevo duelo")}</button>
+        <button class="finBtn">${T("Ver el tablero")}</button>
+      </div>
+    </div>`;
+  c.style.display="flex";
+  requestAnimationFrame(()=>c.classList.add("visible"));
+  const btns=c.querySelectorAll(".finBtn");
+  if(btns[0]) btns[0].onclick=()=>{ onNuevo ? onNuevo() : location.reload(); };
+  if(btns[1]) btns[1].onclick=()=>{ c.classList.remove("visible");
+    setTimeout(()=>{ c.style.display="none"; },400); };
+}
+
+/* Confirmación modal para lo que no tiene vuelta atrás (rendirse). */
+function confirmar(titulo, texto, alSi, etiquetaSi="Sí, rendirme"){
+  const c=document.getElementById("confirm");
+  c.innerHTML=`<div class="cfcaja">
+    <div class="cftit">${T(titulo)}</div>
+    <div class="cftxt">${T(texto??"")}</div>
+    <div class="cfbtns">
+      <button class="cfno">${T("Seguir jugando")}</button>
+      <button class="cfsi">${T(etiquetaSi)}</button>
+    </div></div>`;
+  c.style.display="flex";
+  const caja=c.querySelector(".cfcaja");
+  c.querySelector(".cfno").onclick=()=>{ c.style.display="none"; };
+  c.querySelector(".cfsi").onclick=()=>{ c.style.display="none"; alSi?.(); };
+  if(caja) caja.onclick=e=>e.stopPropagation?.();
+  c.onclick=()=>{ c.style.display="none"; };
+}
+
+/* ── efectos ── */
+function toast(t){
+  const d=document.createElement("div"); d.className="toast"; d.textContent=T(t);
+  $("#log").appendChild(d);
+  setTimeout(()=>{ d.style.transition=".4s"; d.style.opacity=0; setTimeout(()=>d.remove(),400); },2000);
+}
+function banner(t,color){
+  const b=$("#banner"); b.textContent=T(t); b.style.color=color||"var(--gold)";
+  b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+}
+function setLP(player,v){
+  const isMe=player===ME;
+  const el=$(isMe?"#lpMeVal":"#lpOppVal"), box=$(isMe?"#lpMe":"#lpOpp");
+  const from=+el.textContent||0, t0=performance.now();
+  box.classList.add("hurt"); setTimeout(()=>box.classList.remove("hurt"),700);
+  (function step(t){ const k=Math.min(1,(t-t0)/450);
+    el.textContent=Math.round(from+(v-from)*(1-Math.pow(1-k,3)));
+    if(k<1) requestAnimationFrame(step); })(t0);
+}
+const PHASE_TXT={1:["Draw Phase","Robo"],2:["Standby Phase","Mantenimiento"],
+  4:["Main Phase 1",""],8:["Battle Phase","¡A la batalla!"],16:["Battle Step",""],
+  32:["Damage Step",""],64:["Damage Step",""],128:["Battle Phase",""],
+  256:["Main Phase 2",""],512:["End Phase","Fin del turno"]};
+let ultimaFase=null;
+async function announcePhase(ph, mia){
+  const [t,sub]=PHASE_TXT[ph] ?? ["",""];
+  if(!t || t===ultimaFase) return;
+  ultimaFase=t;
+  const c=$("#phasecard");
+  c.className = "show " + (mia ? "mine" : "foe");
+  c.innerHTML=`<div class="pcmain">${T(t)}</div>${sub?`<div class="pcsub">${T(sub)}</div>`:""}`;
+  await sleep(760);
+  c.className="";
+}
+const FASES=[["DP","Draw"],["SP","Standby"],["M1","Main 1"],["BP","Battle"],
+             ["M2","Main 2"],["EP","End"]];
+function setPhase(ph){
+  const map={1:"DP",2:"SP",4:"M1",8:"BP",16:"BP",32:"BP",64:"BP",128:"BP",256:"M2",512:"EP"};
+  const id=map[ph]||"M1";
+  document.querySelectorAll(".ph").forEach(e=>e.classList.toggle("on", e.dataset.p===id));
+  // misma información en el centro del campo, que es donde se mira
+  const c=$("#fasesCentro");
+  if(c){
+    if(!c.children.length)
+      c.innerHTML = FASES.map(([k,n])=>`<div class="fc" data-p="${k}">${n}</div>`).join("");
+    for(const el of c.children) el.classList.toggle("on", el.dataset.p===id);
+    colocarFases();
+  }
+}
+/* El Damage Step no es una fase más y no va en la tira: se marca encima de
+   Battle. Sin esto no se sabía si una cadena era en la declaración de
+   ataque o ya dentro del cálculo de daño, que es cuando cambian las cosas
+   que se pueden activar. */
+let momentoActual = null;
+const MOMENTOS = { ataque:"Declaración de ataque", damage:"Damage Step" };
+function setMomento(m){
+  momentoActual = MOMENTOS[m] ? m : null;
+  const txt = momentoActual ? MOMENTOS[momentoActual] : "";
+  const marcar = el => {
+    if(!el || el.dataset.p!=="BP") return;
+    el.dataset.sub = txt;
+    el.classList.toggle("conSub", !!txt);
+    el.classList.toggle("enDamage", momentoActual==="damage");
+  };
+  for(const el of ($("#fasesCentro")?.children ?? [])) marcar(el);
+  document.querySelectorAll(".ph").forEach(marcar);
+}
+function momento(){ return momentoActual; }
+function momentoTexto(){ return momentoActual ? MOMENTOS[momentoActual] : ""; }
+
+/* Botones fijos de turno: "siguiente fase" y "terminar turno". */
+function setControles(cfg){
+  const z=$("#controles"), bf=$("#btnFase"), bt=$("#btnFin");
+  if(!z) return;
+  if(!cfg){ z.style.display="none"; return; }
+  z.style.display="flex";
+  bf.style.display = cfg.fase ? "flex" : "none";
+  if(cfg.fase){ $("#btnFaseTxt").textContent = T(cfg.faseTxt ?? "Siguiente fase"); bf.onclick=cfg.fase; }
+  bt.style.display = cfg.fin ? "flex" : "none";
+  if(cfg.fin) bt.onclick=cfg.fin;
+}
+function flash(){ const f=$("#flash"); f.style.transition="none"; f.style.opacity=".5";
+  requestAnimationFrame(()=>{ f.style.transition="opacity .35s"; f.style.opacity="0"; }); }
+function popDamage(v,player){
+  const d=document.createElement("div"); d.className="dmg"; d.textContent="-"+v;
+  const W=window.innerWidth||1400, H=window.innerHeight||800;
+  d.style.left=W*0.5+"px"; d.style.top=(player===ME?H*0.70:H*0.28)+"px";
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1000);
+}
+/* declaración de ataque: telegrafía, todavía sin cálculo de daño */
+async function telegraphAttack(uid, targetUid){
+  const a=els.get(uid); if(!a) return;
+  a.classList.add("declaring");
+  const arrow=document.createElement("div"); arrow.className="atkArrow";
+  const ar=a.getBoundingClientRect();
+  const t=targetUid?els.get(targetUid):null;
+  const tr=t?t.getBoundingClientRect()
+            :{left:(window.innerWidth||1400)/2-40, top:(window.innerHeight||800)*0.22, width:80, height:0};
+  const x1=ar.left+ar.width/2, y1=ar.top+ar.height/2;
+  const x2=tr.left+tr.width/2, y2=tr.top+(tr.height||0)/2;
+  const len=Math.hypot(x2-x1,y2-y1), ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+  arrow.style.left=x1+"px"; arrow.style.top=y1+"px";
+  arrow.style.width=len+"px"; arrow.style.transform=`rotate(${ang}deg)`;
+  document.body.appendChild(arrow);
+  if(t) t.classList.add("underAttack");
+  toast(targetUid ? "Ataque declarado" : "Ataque directo declarado");
+  await sleep(620);
+  arrow.remove(); a.classList.remove("declaring"); t?.classList.remove("underAttack");
+}
+/* choque real, en el damage step */
+async function animateBattle(uid,targetUid){
+  const el=els.get(uid); if(!el) return;
+  const start=el.style.transform;
+  el.classList.add("attacking");
+  const tEl=targetUid?els.get(targetUid):null;
+  if(tEl){
+    const a=el.getBoundingClientRect(), b=tEl.getBoundingClientRect();
+    el.style.transition="transform .24s cubic-bezier(.6,0,.9,.5)";
+    el.style.transform=start.replace(/translate3d\(([^)]+)\)/,(m,p)=>{
+      const [x,y,z]=p.split(",").map(parseFloat);
+      return `translate3d(${x+(b.left-a.left)*0.8}px,${y+(b.top-a.top)*0.8}px,${z+70}px)`;});
+    await sleep(250); flash(); tEl.classList.add("hit");
+    setTimeout(()=>tEl.classList.remove("hit"),340);
+  } else {
+    el.style.transition="transform .26s cubic-bezier(.6,0,.9,.5)";
+    el.style.transform=start.replace(/translate3d\(([^)]+)\)/,(m,p)=>{
+      const [x,y,z]=p.split(",").map(parseFloat);
+      const dy=(DUEL.cards.get(uid)?.controller===ME?-1:1)*grid.offsetHeight*0.38;
+      return `translate3d(${x}px,${y+dy}px,${z+90}px)`;});
+    await sleep(270); flash();
+  }
+  el.style.transition="transform .4s var(--ease)"; el.style.transform=start;
+  await sleep(360); el.classList.remove("attacking");
+}
+function glow(uid,on){ els.get(uid)?.classList.toggle("glow",on); }
+
+return {initView, sorteo, setControles, markAtacadas, setImages, announcePhase, markUsable, moverEnMano, previaSuelta, quitarPrevia, confirmar, revelar, ocultarReveladas, setMomento, momento, momentoTexto, pantallaFinal, alHistorial, fitBoard, openZoneView, closeZoneView, setZoneViewClose, setZoneViewHandler, layoutAll, setHandlers, markTargets, markDraggable, showDetail, choiceMenu, closeChoice, toast, banner, setLP, setPhase, flash, popDamage, telegraphAttack, animateBattle, glow, sleep};
+})();
+const {boot} = (()=>{
+/* ════════════════════════════════════════════════════════════
+   ORQUESTADOR: motor + adaptador + vista + IA.
+   El control principal es arrastrar cartas; los botones quedan
+   para lo que no tiene representación física (pasar de fase).
+   ════════════════════════════════════════════════════════════ */
+let ME = 0;   // lado que te toca; lo decide el sorteo
+let duel, decideAI, trivial, OCG, V, NAMES, DB;
+let chainMode = "auto", chainActive = false;
+let nivelBot = "duro", cerebro = null;
+/* Decisiones que se resuelven solas y nunca se te muestran: colocar en
+   qué zona, ordenar cartas, declarar tipo/atributo. */
+let AUTO_KINDS = new Set();
+let DB_RAW = {};
+/* Ventana de respuesta a cadenas: si no contestas, se pasa sola.
+   Solo se aplica aquí. En los "¿quieres activar el efecto?" no hay
+   temporizador a propósito: dejar que caiga tiraría valor a la basura
+   (por ejemplo el retorno de Sinister Serpent). */
+let CHAIN_TIMEOUT = (typeof globalThis.GOAT_CHAIN_TIMEOUT === "number")
+  ? globalThis.GOAT_CHAIN_TIMEOUT : 15;
+let promptTimer = null;
+let idle = null;            // SELECT_IDLECMD vigente
+let battle = null;          // SELECT_BATTLECMD vigente
+let preferredPlace = null;  // zona donde soltó el jugador
+
+const PHNAME={1:"Draw Phase",2:"Standby Phase",4:"Main Phase 1",8:"Battle Phase",
+  16:"Battle Step",32:"Damage Step",64:"Damage Step",128:"Battle Phase",
+  256:"Main Phase 2",512:"End Phase"};
+const LOCNAME={1:"Deck",2:"mano",4:"campo",8:"M/T",16:"Cementerio",32:"desterradas",64:"Extra"};
+const ETIQUETA_NIVEL={novato:"Novato",normal:"Normal",duro:"Duro",experto:"Experto"};
+/* Por qué terminó el duelo. Los códigos son los del motor. */
+const MOTIVOS={0:"Puntos de vida a cero",1:"Se quedó sin cartas en el Deck",
+  2:"Efecto de una carta",3:"Rendición",4:"Se acabó el tiempo"};
+const T = s => 
