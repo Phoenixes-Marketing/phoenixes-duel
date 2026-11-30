@@ -1,2 +1,13 @@
-# phoenixes-duel
-Phoenixes Duel — Internal Edition
+# Phoenixes Duel — Internal Edition
+
+封王內部非官方二創對戰遊戲，獨立於 Phoenixes Cards 抽卡網站。
+
+**目前狀態：技術可行性研究，尚未有可遊玩的主線版本。**  
+目標：電腦及手機瀏覽器免安裝、單人 AI、好友房間對戰、40 張固定牌組、04 環境自動裁定、紫金風格動畫及音效。
+
+## 專案交接
+- [總規格、研究證據、決策、里程碑與交接](docs/PROJECT-HANDOFF.md)（2026-11-30）
+- 主線候選：Era/Goat WebAssembly 規則引擎，先完成授權及瀏覽器 PoC。
+- Duel Arena：動畫/多人架構參考；直接重用授權尚未確認。
+- 同事版本：獨立 reference 分支規劃，不作主線既定引擎；備份狀態見交接文件。
+- 本專案未部署；不修改原抽卡網站。
