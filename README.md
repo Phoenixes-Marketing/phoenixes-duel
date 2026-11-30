@@ -1,5 +1,7 @@
 # Phoenixes Duel — V0.6.4 Field Scale and Flow
 
+牌桌尺寸與位置可在獨立的 [配置實驗室](layout-lab.html) 調整；完成後使用「複製參數」回傳配置 JSON。此頁不會修改正式對戰資料。
+
 40 張固定牌組已配置，繁體中文化主要操作、大廳、提示、區域與回合。原本 OCGCore WASM 保留。V0.6.4 放大牌桌、縮小手牌，將階段流程固定在雙方牌區中央，並改善生命值、蓋卡、攻守數值與直接攻擊確認位置。尚未完成完整 04 裁定、實體手機、Safari 及多人對戰測試。
 
 來源：Goat Format Simulator commit 12c0f5ec3a5a4049d5c8d9f0c21fbf31df803f35（AGPL-3.0-or-later），完整來源 https://github.com/cecco2003/goat-format-simulator/tree/12c0f5ec3a5a4049d5c8d9f0c21fbf31df803f35 。

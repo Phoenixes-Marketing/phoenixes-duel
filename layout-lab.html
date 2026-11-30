@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<link rel="icon" href="data:,">
+<title>Phoenixes Duel｜牌桌配置實驗室</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{overflow:hidden;background:#070c16;color:#e8dfcf;font:14px/1.45 "Microsoft JhengHei",system-ui,sans-serif}
+button,input,select,textarea{font:inherit}.ui-btn{min-height:38px;padding:7px 12px;border:1px solid #52617b;border-radius:3px;background:#121c31;color:#d9e2ef;cursor:pointer}.ui-btn:hover{border-color:#d6b363;color:#ffe1a0}.ui-btn.danger{border-color:#8b4545;color:#ffb0a4}.ui-btn.active{border-color:#e0b864;color:#f4cd74;box-shadow:inset 0 0 0 1px #e0b86455}.ui-btn.small{min-height:32px;padding:4px 9px;font-size:12px}
+#app{height:100%;display:grid;grid-template-rows:52px 1fr}.appbar{display:flex;align-items:center;gap:12px;padding:6px 10px;border-bottom:1px solid #7e6b424f;background:#0c1323;z-index:30}.brand{color:#e4c36f;font-weight:900;letter-spacing:.16em}.appbar .hint{color:#8090a8;font-size:12px}.appbar .spacer{flex:1}.body{min-height:0;display:grid;grid-template-columns:340px 1fr}
+#controls{overflow:auto;border-right:1px solid #37445a;background:#0c1423;padding:10px;scrollbar-width:thin}.control-head{position:sticky;top:-10px;z-index:4;margin:-10px -10px 10px;padding:10px;background:#0c1423f5;border-bottom:1px solid #29374e}.control-head p{margin:5px 0 0;color:#91a0b7;font-size:12px}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}.actions .wide{grid-column:1/-1}
+.preset-row{display:flex;gap:6px;margin-top:8px}.preset-row button{flex:1}.section{margin:8px 0;border:1px solid #27364d;border-radius:5px;background:#101a2a}.section summary{cursor:pointer;padding:9px 10px;color:#efd489;font-weight:800}.section-body{padding:0 10px 10px}.field{display:grid;grid-template-columns:92px 1fr 62px;align-items:center;gap:7px;margin:7px 0}.field label{font-size:12px;color:#b7c2d2}.field input[type=range]{width:100%;accent-color:#d5ad55}.field input[type=number]{width:62px;padding:4px 5px;border:1px solid #3b4a62;border-radius:3px;background:#09111f;color:#f3e7ca}.check{display:flex;align-items:center;gap:8px;margin:8px 0;color:#c7d1df}.check input{accent-color:#d5ad55}
+#viewport{position:relative;overflow:auto;background:#050912;scrollbar-color:#6b587f #0a101d}.canvas-wrap{min-width:100%;min-height:100%;display:grid;place-items:start}.canvas{position:relative;isolation:isolate;overflow:visible;background:radial-gradient(ellipse at 52% 45%,#15223a,#090f1c 58%,#060910);box-shadow:0 0 0 1px #39465c;flex:none}.grid-overlay{position:absolute;inset:0;z-index:20;pointer-events:none;background-image:linear-gradient(#61b4ff24 1px,transparent 1px),linear-gradient(90deg,#61b4ff24 1px,transparent 1px);background-size:var(--grid) var(--grid);box-shadow:inset 0 0 0 1px #61b4ff55}.grid-overlay::before,.grid-overlay::after{content:"";position:absolute;background:#e2b95b55}.grid-overlay::before{left:50%;top:0;bottom:0;width:1px}.grid-overlay::after{top:50%;left:0;right:0;height:1px}
+.mock-topbar{position:absolute;left:0;right:0;top:0;z-index:8;display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #8e744847;background:#0c1323}.mock-topbar .title{color:#e5c470;font-weight:900;letter-spacing:.15em}.mock-topbar .turn{margin-left:auto;color:#e6c362;font-weight:800}.mock-topbar .ui-btn{height:36px;min-height:36px}
+.side-panel{position:absolute;z-index:7;padding:10px;border:1px solid #42516a;background:#0c1627;box-shadow:8px 10px 26px #0008;overflow:hidden}.side-panel .side-button{width:100%;margin-bottom:10px}.side-panel img{display:block;width:100%;height:auto}.side-panel h3{margin:10px 0 5px;color:#f0d083}.side-panel p{margin:5px 0;color:#aab8cc;font-size:12px}.drag-handle{position:absolute;z-index:30;left:6px;top:6px;min-width:26px;height:24px;display:grid;place-items:center;border:1px solid #d4b15e99;border-radius:3px;background:#111a2ee8;color:#efd07b;font-size:11px;cursor:move;user-select:none;box-shadow:0 3px 10px #0008}.drag-handle.right{left:auto;right:6px}.dragging{outline:2px solid #7fc7ff!important;outline-offset:3px}
+.board{position:absolute;z-index:5;display:grid;justify-items:center;padding:var(--pad);grid-template-columns:repeat(7,var(--zone-w));grid-template-rows:var(--spell-h) var(--monster-h) var(--river-h) var(--monster-h) var(--spell-h);column-gap:var(--col-gap);row-gap:var(--row-gap);border:1px solid #a88d5b55;background:linear-gradient(145deg,#1b1429ed,#0d1424ed 55%,#20152ded);box-shadow:0 20px 60px #000b}.zone{position:relative;width:var(--zone-w);height:100%;border:1px solid #6d5c754f;border-radius:3px;background:linear-gradient(150deg,#171625b5,#25182db5);display:grid;place-items:center;overflow:visible}.zone::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;color:#8c7d8290;font-size:10px;letter-spacing:.08em;pointer-events:none}.board.no-labels .zone::after{display:none}.zone.blank{border-color:transparent;background:transparent}.zone.banish{transform:rotate(90deg) scale(.72)}.zone .pile-count{display:none}.river{grid-column:1/-1;position:relative;width:100%;height:var(--river-h);display:flex;align-items:center;justify-content:center;border-top:1px solid #b89a5c36;border-bottom:1px solid #b89a5c36;background:linear-gradient(90deg,transparent,#ad8b4a20 20%,#ad8b4a20 80%,transparent)}
+.phase-flow{position:relative;display:flex;align-items:center;gap:var(--phase-gap);transform:translate(var(--phase-x),var(--phase-y))}.phase-btn{width:var(--phase-w);height:var(--phase-h);min-height:0;padding:3px 6px;border:1px solid #52617b;border-radius:3px;background:#121c31;color:#bcc7d7;white-space:nowrap;cursor:pointer}.phase-btn.current{border-color:#e0b864;color:#f2cb68;box-shadow:inset 0 0 0 1px #e0b8643d}
+.card{position:absolute;width:112px;aspect-ratio:112/163;z-index:5;transform-origin:center;filter:drop-shadow(0 7px 7px #0009)}.card img{display:block;width:100%;height:100%;object-fit:fill}.field-card{position:relative;width:calc(112px * var(--field-card-scale));z-index:6}.field-card .stats{position:absolute;left:50%;bottom:5px;translate:-50% 0;z-index:8;color:#fff;font-weight:900;font-size:12px;white-space:nowrap;-webkit-text-stroke:3px #05070c;paint-order:stroke fill}.back{background:url("c00.webp") center/100% 100% no-repeat}.banished-card{filter:saturate(.28) brightness(.72) contrast(.9) drop-shadow(0 5px 5px #0008)}
+.lp{position:absolute;left:50%;top:50%;z-index:12;display:flex;align-items:center;gap:7px;width:150px;padding:7px;border:1px solid #475873;background:#0d1728e8;transform:translate(calc(-50% + var(--lp-x)),calc(-50% + var(--lp-y))) scale(var(--lp-scale));box-shadow:0 8px 20px #0009;transform-origin:center}.lp .avatar{width:40px;aspect-ratio:1;background:url("c00.webp") center/cover;border:1px solid #d1ad5c}.lp small{display:block;color:#8da0ba}.lp strong{display:block;color:#e7c45f;font-size:26px;line-height:1}
+.hand{position:absolute;z-index:10;width:0;height:0}.hand .card{left:-56px;top:-81px}.hand-label{position:absolute;left:8px;top:8px;color:#8fd2ff;font-size:11px;background:#07101dcc;border:1px solid #4c7693;padding:3px 6px;border-radius:3px;pointer-events:none}.hand.opponent .hand-label{color:#ffbd9e;border-color:#8d6655}.ruler{position:absolute;z-index:21;pointer-events:none;color:#65baff8a;font-size:10px}.ruler.x{left:0;right:0;top:0;height:18px;background:repeating-linear-gradient(90deg,#65baff55 0 1px,transparent 1px 20px)}.ruler.y{top:0;bottom:0;left:0;width:18px;background:repeating-linear-gradient(#65baff55 0 1px,transparent 1px 20px)}
+.canvas.show-bounds .board,.canvas.show-bounds .hand,.canvas.show-bounds .side-panel{outline:1px dashed #6fc6ff99;outline-offset:3px}.status{position:fixed;right:16px;bottom:16px;z-index:100;padding:8px 12px;border:1px solid #d3af5d88;border-radius:4px;background:#10192bed;color:#f1d38b;opacity:0;translate:0 8px;transition:.2s;pointer-events:none}.status.show{opacity:1;translate:0}
+dialog{width:min(620px,90vw);border:1px solid #7f6b45;border-radius:6px;background:#101827;color:#e7dfd0;padding:16px}dialog::backdrop{background:#000a}dialog textarea{width:100%;height:330px;resize:vertical;border:1px solid #42516a;background:#07101d;color:#d8e4f2;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace}.dialog-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}
+@media(max-width:900px){.body{grid-template-columns:280px 1fr}.field{grid-template-columns:78px 1fr 58px}.appbar .hint{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <span class="brand">PHOENIXES DUEL｜配置實驗室</span>
+    <span class="hint">拖曳藍色把手，或在左側輸入精確數值</span>
+    <span class="spacer"></span>
+    <button class="ui-btn small" id="togglePanel">收起設定</button>
+    <a class="ui-btn small" href="./" style="text-decoration:none">返回正式對戰</a>
+  </header>
+  <div class="body">
+    <aside id="controls">
+      <div class="control-head">
+        <strong>牌桌尺寸與位置</strong>
+        <p>數值會自動保存在這台裝置。調好後按「複製參數」回傳給我。</p>
+        <div class="preset-row"><button class="ui-btn small" data-preset="large">大場地起點</button><button class="ui-btn small" data-preset="current">目前比例</button></div>
+        <div class="actions">
+          <button class="ui-btn" id="copyConfig">複製參數</button><button class="ui-btn" id="downloadConfig">下載 JSON</button>
+          <button class="ui-btn" id="openImport">匯入參數</button><button class="ui-btn danger" id="resetConfig">全部重設</button>
+        </div>
+      </div>
+      <div id="controlSections"></div>
+    </aside>
+    <main id="viewport">
+      <div class="canvas-wrap"><div class="canvas" id="canvas">
+        <div class="grid-overlay" id="gridOverlay"></div><div class="ruler x"></div><div class="ruler y"></div>
+        <div class="mock-topbar" id="mockTopbar"><span class="title">PHOENIXES DUEL</span><span style="color:#6f819d">DUEL SYSTEM LAYOUT LAB</span><span class="turn">我方回合　·　主要階段 1</span><button class="ui-btn">連鎖：自動</button><button class="ui-btn">全螢幕</button><button class="ui-btn danger">投降</button><button class="ui-btn">返回大廳</button></div>
+        <section class="side-panel" id="sidePanel" data-drag="side"><span class="drag-handle right">移</span><button class="ui-btn side-button">收起卡牌資訊</button><img src="c19.webp" alt="卡牌預覽"><h3>締造傳奇的女王—Sally</h3><p>炎・等級 3</p><p>卡牌完整效果文字預覽區域。</p></section>
+        <section class="board" id="board" data-drag="board">
+          <span class="drag-handle">桌</span>
+          <div class="zone" data-label="牌組"><div class="card back" style="position:relative"></div></div>
+          <div class="zone" data-label="魔陷"></div><div class="zone" data-label="魔陷"></div><div class="zone" data-label="魔陷"></div><div class="zone" data-label="魔陷"></div><div class="zone" data-label="魔陷"></div>
+          <div class="zone banish" data-label="辭退"><div class="card back banished-card" style="position:relative"></div></div>
+          <div class="zone" data-label="休假"></div>
+          <div class="zone" data-label="工作"></div><div class="zone" data-label="工作"></div><div class="zone" data-label="工作"><div class="card field-card"><img src="c18.webp" alt="對手同仁"><span class="stats">1600&nbsp; / &nbsp;1000</span></div></div><div class="zone" data-label="工作"></div><div class="zone" data-label="工作"></div>
+          <div class="zone blank" data-label=""><div class="lp" id="lpOpp" data-drag="lpOpp"><span class="drag-handle">移</span><span class="avatar"></span><span><small>電腦・高手</small><strong>8000</strong></span></div></div>
+          <div class="river"><div class="phase-flow" id="phaseFlow" data-drag="phase"><span class="drag-handle">移</span><button class="phase-btn" data-phase="DP">抽牌</button><button class="phase-btn" data-phase="SP">準備</button><button class="phase-btn current" data-phase="M1">主要 1</button><button class="phase-btn" data-phase="BP">戰鬥</button><button class="phase-btn" data-phase="M2">主要 2</button><button class="phase-btn" data-phase="EP">結束</button></div></div>
+          <div class="zone blank" data-label=""><div class="lp" id="lpMe" data-drag="lpMe"><span class="drag-handle">移</span><span class="avatar"></span><span><small>決鬥者</small><strong>8000</strong></span></div></div>
+          <div class="zone" data-label="工作"></div><div class="zone" data-label="工作"><div class="card field-card back"></div></div><div class="zone" data-label="工作"></div><div class="zone" data-label="工作"></div><div class="zone" data-label="工作"></div>
+          <div class="zone" data-label="休假"></div>
+          <div class="zone banish" data-label="辭退"><div class="card back banished-card" style="position:relative"></div></div>
+          <div class="zone" data-label="魔陷"></div><div class="zone" data-label="魔陷"><div class="card field-card back"></div></div><div class="zone" data-label="魔陷"></div><div class="zone" data-label="魔陷"></div><div class="zone" data-label="魔陷"></div>
+          <div class="zone" data-label="牌組"><div class="card back" style="position:relative"></div></div>
+        </section>
+        <div class="hand opponent" id="oppHand" data-drag="oppHand"><span class="drag-handle">敵</span><span class="hand-label">對手手牌</span><div class="card back"></div><div class="card back"></div><div class="card back"></div><div class="card back"></div><div class="card back"></div></div>
+        <div class="hand" id="myHand" data-drag="myHand"><span class="drag-handle">我</span><span class="hand-label">我方手牌</span><div class="card"><img src="c23.webp" alt="手牌"></div><div class="card"><img src="c19.webp" alt="手牌"></div><div class="card"><img src="c31.webp" alt="手牌"></div><div class="card"><img src="c12.webp" alt="手牌"></div><div class="card"><img src="c21.webp" alt="手牌"></div><div class="card"><img src="c33.webp" alt="手牌"></div></div>
+      </div></div>
+    </main>
+  </div>
+</div>
+<div class="status" id="status"></div>
+<dialog id="importDialog"><h3>匯入配置參數</h3><textarea id="importText" spellcheck="false"></textarea><div class="dialog-actions"><button class="ui-btn" id="cancelImport">取消</button><button class="ui-btn active" id="applyImport">套用</button></div></dialog>
+<script>
+const STORAGE="phoenixes-duel-layout-lab-v1";
+const defaults={canvasW:2328,canvasH:1105,gridSize:10,snap:1,showGrid:1,showLabels:1,showBounds:1,topbarH:66,sideX:0,sideY:66,sideW:350,sideH:1039,boardX:500,boardY:150,boardPad:22,zoneW:155,spellH:180,monsterH:210,colGap:18,rowGap:18,riverH:86,fieldCardScale:.88,phaseOffsetX:0,phaseOffsetY:0,phaseW:92,phaseH:38,phaseGap:10,lpScale:.92,lpOppX:0,lpOppY:0,lpMeX:0,lpMeY:0,myHandX:1160,myHandY:955,myHandScale:1.35,myHandGap:102,myHandFan:4,oppHandX:1160,oppHandY:170,oppHandScale:.78,oppHandGap:72,oppHandFan:3,currentPhase:"M1"};
+const presets={
+ large:{...defaults,boardX:430,boardY:105,zoneW:185,spellH:225,monsterH:250,colGap:12,rowGap:18,riverH:96,fieldCardScale:1.03,myHandY:1020,myHandScale:1.2},
+ current:{...defaults,boardX:670,boardY:205,zoneW:108,spellH:158,monsterH:158,colGap:66,rowGap:8,riverH:82,myHandX:1290,myHandY:960,myHandScale:1.55}
+};
+const schema=[
+ ["畫布與格線",[["canvasW","畫布寬度",1000,3600,10],["canvasH","畫布高度",600,2200,10],["gridSize","吸附格線",2,80,1],["topbarH","頂部列高度",42,110,1]],[["snap","拖曳吸附格線"],["showGrid","顯示對齊格線"],["showLabels","顯示區域文字"],["showBounds","顯示群組邊界"]]],
+ ["牌桌位置",[["boardX","牌桌 X",-800,3200,1],["boardY","牌桌 Y",-800,2200,1],["boardPad","牌桌內距",0,90,1]]],
+ ["卡格與區域",[["zoneW","卡格寬度",70,300,1],["spellH","魔陷區高度",90,360,1],["monsterH","工作區高度",90,400,1],["colGap","左右間距",0,120,1],["rowGap","上下間距",0,140,1],["riverH","中央階段區高度",38,220,1],["fieldCardScale","場上卡片比例",.4,1.8,.01]]],
+ ["中央階段列",[["phaseOffsetX","階段列 X 微調",-500,500,1],["phaseOffsetY","階段列 Y 微調",-150,150,1],["phaseW","階段按鈕寬度",45,150,1],["phaseH","階段按鈕高度",26,70,1],["phaseGap","階段按鈕間距",0,40,1]]],
+ ["生命值",[["lpScale","生命值比例",.4,1.8,.01],["lpOppX","對手生命值 X",-250,250,1],["lpOppY","對手生命值 Y",-180,180,1],["lpMeX","我方生命值 X",-250,250,1],["lpMeY","我方生命值 Y",-180,180,1]]],
+ ["我方手牌",[["myHandX","我方手牌 X",-500,3500,1],["myHandY","我方手牌 Y",-500,2200,1],["myHandScale","我方手牌比例",.3,2.2,.01],["myHandGap","我方卡片間距",20,220,1],["myHandFan","我方扇形角度",0,15,.1]]],
+ ["對手手牌",[["oppHandX","對手手牌 X",-500,3500,1],["oppHandY","對手手牌 Y",-500,2200,1],["oppHandScale","對手手牌比例",.3,2,.01],["oppHandGap","對手卡片間距",20,220,1],["oppHandFan","對手扇形角度",0,15,.1]]],
+ ["左側資訊欄",[["sideX","資訊欄 X",-500,2600,1],["sideY","資訊欄 Y",-500,1800,1],["sideW","資訊欄寬度",180,650,1],["sideH","資訊欄高度",260,1500,1]]]
+];
+let state=load(),drag=null,toastTimer=0;
+const $=s=>document.querySelector(s),canvas=$("#canvas"),board=$("#board"),myHand=$("#myHand"),oppHand=$("#oppHand"),side=$("#sidePanel"),phaseFlow=$("#phaseFlow"),lpOpp=$("#lpOpp"),lpMe=$("#lpMe");
+function load(){try{return{...defaults,...JSON.parse(localStorage.getItem(STORAGE)||"{}")}}catch{return{...defaults}}}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state))}
+function snapValue(v){return state.snap?Math.round(v/state.gridSize)*state.gridSize:Math.round(v)}
+function setVar(el,name,value){el.style.setProperty(name,value)}
+function render(){
+ canvas.style.width=state.canvasW+"px";canvas.style.height=state.canvasH+"px";setVar(canvas,"--grid",state.gridSize+"px");$("#gridOverlay").style.display=state.showGrid?"block":"none";canvas.classList.toggle("show-bounds",!!state.showBounds);
+ $("#mockTopbar").style.height=state.topbarH+"px";side.style.left=state.sideX+"px";side.style.top=state.sideY+"px";side.style.width=state.sideW+"px";side.style.height=state.sideH+"px";
+ board.style.left=state.boardX+"px";board.style.top=state.boardY+"px";setVar(board,"--pad",state.boardPad+"px");setVar(board,"--zone-w",state.zoneW+"px");setVar(board,"--spell-h",state.spellH+"px");setVar(board,"--monster-h",state.monsterH+"px");setVar(board,"--col-gap",state.colGap+"px");setVar(board,"--row-gap",state.rowGap+"px");setVar(board,"--river-h",state.riverH+"px");setVar(board,"--field-card-scale",state.fieldCardScale);board.classList.toggle("no-labels",!state.showLabels);
+ setVar(phaseFlow,"--phase-x",state.phaseOffsetX+"px");setVar(phaseFlow,"--phase-y",state.phaseOffsetY+"px");setVar(phaseFlow,"--phase-w",state.phaseW+"px");setVar(phaseFlow,"--phase-h",state.phaseH+"px");setVar(phaseFlow,"--phase-gap",state.phaseGap+"px");
+ setVar(lpOpp,"--lp-x",state.lpOppX+"px");setVar(lpOpp,"--lp-y",state.lpOppY+"px");setVar(lpOpp,"--lp-scale",state.lpScale);setVar(lpMe,"--lp-x",state.lpMeX+"px");setVar(lpMe,"--lp-y",state.lpMeY+"px");setVar(lpMe,"--lp-scale",state.lpScale);
+ layoutHand(myHand,"my");layoutHand(oppHand,"opp");document.querySelectorAll(".phase-btn").forEach(b=>b.classList.toggle("current",b.dataset.phase===state.currentPhase));
+ document.querySelectorAll("[data-key]").forEach(el=>{const key=el.dataset.key;if(el.type==="checkbox")el.checked=!!state[key];else el.value=state[key]});save();
+}
+function layoutHand(el,prefix){const x=state[prefix+"HandX"],y=state[prefix+"HandY"],scale=state[prefix+"HandScale"],gap=state[prefix+"HandGap"],fan=state[prefix+"HandFan"],cards=[...el.querySelectorAll(".card")],mid=(cards.length-1)/2;el.style.left=x+"px";el.style.top=y+"px";cards.forEach((card,i)=>{const d=i-mid,arc=Math.abs(d)*Math.abs(d)*3,rot=d*fan+(prefix==="opp"?180:0);card.style.transform=`translate(${d*gap}px,${prefix==="opp"?-arc:arc}px) rotate(${rot}deg) scale(${scale})`;card.style.zIndex=String(20+i)})}
+function makeControls(){const root=$("#controlSections");for(const [title,fields,checks=[]] of schema){const detail=document.createElement("details");detail.className="section";detail.open=true;detail.innerHTML=`<summary>${title}</summary><div class="section-body"></div>`;const body=detail.lastElementChild;for(const [key,label,min,max,step] of fields){const row=document.createElement("div");row.className="field";row.innerHTML=`<label for="r-${key}">${label}</label><input id="r-${key}" data-key="${key}" type="range" min="${min}" max="${max}" step="${step}"><input data-key="${key}" type="number" min="${min}" max="${max}" step="${step}">`;body.append(row)}for(const [key,label] of checks){const row=document.createElement("label");row.className="check";row.innerHTML=`<input data-key="${key}" type="checkbox">${label}`;body.append(row)}root.append(detail)}root.addEventListener("input",e=>{const key=e.target.dataset.key;if(!key)return;state[key]=e.target.type==="checkbox"?(e.target.checked?1:0):Number(e.target.value);render()})}
+function beginDrag(e){const target=e.target.closest("[data-drag]");if(!target||!e.target.closest(".drag-handle"))return;e.preventDefault();e.stopPropagation();const kind=target.dataset.drag,map={board:["boardX","boardY"],myHand:["myHandX","myHandY"],oppHand:["oppHandX","oppHandY"],side:["sideX","sideY"],phase:["phaseOffsetX","phaseOffsetY"],lpOpp:["lpOppX","lpOppY"],lpMe:["lpMeX","lpMeY"]}[kind];if(!map)return;drag={target,map,x:e.clientX,y:e.clientY,a:state[map[0]],b:state[map[1]]};target.classList.add("dragging");target.setPointerCapture?.(e.pointerId)}
+function moveDrag(e){if(!drag)return;state[drag.map[0]]=snapValue(drag.a+e.clientX-drag.x);state[drag.map[1]]=snapValue(drag.b+e.clientY-drag.y);render()}
+function endDrag(){if(!drag)return;drag.target.classList.remove("dragging");drag=null}
+function exportData(){return JSON.stringify({type:"phoenixes-duel-layout",version:1,createdAt:new Date().toISOString(),values:state},null,2)}
+function toast(msg){const el=$("#status");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1800)}
+async function copyConfig(){const text=exportData();try{await navigator.clipboard.writeText(text);toast("配置參數已複製") }catch{$("#importText").value=text;$("#importDialog").showModal();toast("請從視窗手動複製")}}
+function downloadConfig(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportData()],{type:"application/json"}));a.download="phoenixes-duel-layout.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);toast("已下載配置 JSON")}
+makeControls();render();canvas.addEventListener("pointerdown",beginDrag);window.addEventListener("pointermove",moveDrag);window.addEventListener("pointerup",endDrag);window.addEventListener("pointercancel",endDrag);
+document.querySelectorAll(".phase-btn").forEach(btn=>btn.onclick=()=>{state.currentPhase=btn.dataset.phase;render()});
+document.querySelectorAll("[data-preset]").forEach(btn=>btn.onclick=()=>{state={...state,...presets[btn.dataset.preset]};render();toast("已套用起始比例")});
+$("#copyConfig").onclick=copyConfig;$("#downloadConfig").onclick=downloadConfig;$("#resetConfig").onclick=()=>{if(confirm("確定要清除目前調整嗎？")){state={...defaults};render();toast("已重設")}};
+$("#openImport").onclick=()=>{$("#importText").value=exportData();$("#importDialog").showModal()};$("#cancelImport").onclick=()=>$("#importDialog").close();$("#applyImport").onclick=()=>{try{const data=JSON.parse($("#importText").value),values=data.values||data;state={...defaults,...values};render();$("#importDialog").close();toast("配置已匯入")}catch{toast("JSON 格式不正確")}};
+$("#togglePanel").onclick=()=>{const body=$(".body"),hidden=getComputedStyle($("#controls")).display!=="none";$("#controls").style.display=hidden?"none":"block";body.style.gridTemplateColumns=hidden?"1fr":"340px 1fr";$("#togglePanel").textContent=hidden?"顯示設定":"收起設定"};
+</script>
+</body>
+</html>
