@@ -90,3 +90,12 @@
 - 已建立卡牌資料對照 card-map.json、LICENSE、README；原有 41 張 WebP 素材保留，牌組為雙方 34 張，單人 AI；尚未整合線上開房。部分 UI 仍英文，未確認完整 04 歷史裁定。未執行實際瀏覽器、手機或整局測試，未部署。
 - 試用方式：下載 [分支 ZIP](https://github.com/Phoenixes-Marketing/phoenixes-duel/archive/refs/heads/experiment/goat-web-v0.1.zip)，解壓縮全部檔案，開 index.html 載入規則引擎，進入遊戲。若網路擋下載，使用啟動器內的指定原始檔備援。此版不應合併 main。
 - 下一步：實際桌面/手機測試、補缺 6 張資料與腳本、對照正本、驗證 4 個試驗 ID、04 裁定，之後才接多人連線。保留 AGPL 授權聲明，發布前確認相應原始碼與公司素材授權。
+
+## 10. V0.2 — 40 張完整牌組與繁體中文介面
+- 使用者回報 V0.1 網頁實際可操作，基本出牌、選牌、點選動畫、效果有執行。此為使用者實測回饋，不代表全部裁定通過。
+- Google Drive 來源資料夾 1WOvKMk8oiqe6dIE06cw6khfMBq64KHcT：清單含 41 個 PNG（00 卡背、01–40 卡面），編號完整。已驗證清單及大小，未逐張辨識圖內文字或比對 WebP 像素。圖檔不缺；沿用先前備份的 WebP，不另上傳原始 PNG。
+- 原本缺少的六張已以 Project Ignis/CardScripts 的原型 Lua 加入（Exarion Universe、Fiber Jar、The Forceful Sentry、Confiscation、Change of Heart、Painful Choice）；逐張來源與 blob SHA 記在 card-map.json。數值與派系取自同事參考版，新增腳本/04 歷史裁定待實測。
+- 原本 OCGCore WASM 不改，雙方固定 40 張，卡圖映射 40/40；額外牙寶衍生物仍用文字呈現（使用者提供的 00–40 不含衍生物）。
+- 主要選單、階段、區域、出勤、攻擊、連鎖、選擇、屬性、難度、勝負、回合與常見動態提示繁體中文化，使用封王術語。已加入 221 固定詞及動態翻譯規則。罕見提示、原始錯誤或引擎日誌可能仍有外文；待實測修漏。
+- 已在 Code Mode 以固定上游 HTML 實行 patch 並生成 4,634,591 字元，40 個不同牌組 ID 及 40 卡圖映射，GitHub 讀回確認。尚未執行 V0.2 瀏覽器對局。實驗分支 index commit 20b84fb9481ab6fdfc684af6513ca3504f7422b4；README commit 886bda8c8c2977372da661984f05b75b6c60ddbf。
+- 更新既有 experiment/goat-web-v0.1 分支供既有 Pages 設定使用；未改 Pages 設定或驗證實際部署狀態。原抽卡網站、同事參考分支不變。下一步實測新增 6 張及中文漏譯，再進行多人連線及視覺改善。
