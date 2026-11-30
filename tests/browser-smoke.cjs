@@ -29,7 +29,7 @@ async function openHome(context, label) {
 
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
-  assert.match(await page.title(), /V0\.6\.3/);
+  assert.match(await page.title(), /V0\.6\.4/);
   assert.equal(engineRequests.filter((url) => /engine\/chunks/.test(url)).length, 27);
   assert.equal(engineRequests.filter((url) => /goat-simulador|cdn\.jsdelivr/.test(url)).length, 0, "不應改走外部引擎備援");
   assert.equal(problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
@@ -78,6 +78,12 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
       controls: document.getElementById("controles")?.parentElement?.classList.contains("divider"),
     }));
     assert.deepEqual(fixedLayers, { phases: true, prompt: true, controls: true });
+    const phaseFlow = await desktopRun.page.evaluate(() => ({
+      direction: getComputedStyle(document.getElementById("phases")).flexDirection,
+      labels: [...document.querySelectorAll("#phases .ph")].map((phase) => phase.textContent.trim()),
+    }));
+    assert.equal(phaseFlow.direction, "row", "中央階段流程仍是直向排列");
+    assert.deepEqual(phaseFlow.labels, ["抽牌", "準備", "主要 1", "戰鬥", "主要 2", "結束"], "中央階段流程文字不正確");
     const desktopGrid = await desktopRun.page.locator("#grid").evaluate((element) => element.getBoundingClientRect().toJSON());
     assert.ok(desktopGrid.width >= 1280 * 0.6 && desktopGrid.height >= 720 * 0.5, `桌機牌桌佔比過小，頁面空白過多：${JSON.stringify(desktopGrid)}`);
     assert.equal(await desktopRun.page.locator('#grid .slot[data-zone="field"], #grid .slot[data-zone="extra"]').count(), 0, "場地區與額外牌組區仍然佔位");
@@ -114,6 +120,24 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     assert.equal(boardLayout.horizontalBanish, true, "辭退區沒有使用橫向卡形");
     assert.equal(boardLayout.banishCorners, true, "雙方辭退區沒有放在左下／右上的鏡像角落");
     assert.ok(Math.abs(boardLayout.rotation) >= 150, `對手卡牌方向沒有反轉：${boardLayout.rotation}`);
+    const cornerLayout = await desktopRun.page.evaluate(() => {
+      const grid = document.getElementById("grid").getBoundingClientRect();
+      const stage = document.getElementById("stage").getBoundingClientRect();
+      const opp = document.getElementById("lpOpp").getBoundingClientRect();
+      const me = document.getElementById("lpMe").getBoundingClientRect();
+      const banishes = [...document.querySelectorAll('.slot[data-zone="banish"]')].map((slot) => slot.getBoundingClientRect());
+      const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      return {
+        oppCorner: document.getElementById("lpOpp").parentElement?.classList.contains("phx-lp-opp"),
+        meCorner: document.getElementById("lpMe").parentElement?.classList.contains("phx-lp-me"),
+        clear: banishes.every((banish) => !overlaps(opp, banish) && !overlaps(me, banish)),
+        verticalDelta: Math.abs((grid.top - stage.top) - (stage.bottom - grid.bottom)),
+      };
+    });
+    assert.equal(cornerLayout.oppCorner, true, "對手生命值未放入右上空白角落");
+    assert.equal(cornerLayout.meCorner, true, "我方生命值未放入左下空白角落");
+    assert.equal(cornerLayout.clear, true, "生命值與辭退區發生重疊");
+    assert.ok(cornerLayout.verticalDelta <= 3, `牌桌上下沒有置中：差 ${cornerLayout.verticalDelta}px`);
 
     await desktopRun.page.evaluate(() => {
       document.getElementById("zoneview").style.display = "flex";
