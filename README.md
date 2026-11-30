@@ -1,4 +1,4 @@
-# Phoenixes Duel — V0.3 戰鬥演出實驗
+# Phoenixes Duel — V0.4 操作介面實驗
 
 40 張固定牌組已配置，繁體中文化主要操作、大廳、提示、區域與回合。原本 OCGCore WASM 保留。尚未完成新增效果、完整 04 裁定、手機及多人對戰測試。
 
@@ -14,3 +14,10 @@
 - index.html commit 5b255453991a71fd77574595ae1752df5dba750b；保留 V0.2 牌組、翻譯、Lua、WASM 與規則事件。
 - 在既有視覺層及事件佇列加入紫金戰場、抽牌、出勤、特殊出勤、表示變更、離場、攻擊命中、連鎖編號/結算與生命值恢復光效；降低全螢幕閃光；觸控/窄螢幕減量、尊重 prefers-reduced-motion（新增特效）。離場效果不等同確認破壞原因。
 - 靜態檢查：固定上游 HTML 4,755,925 字元，12 個新增替換錨點各唯一且可替換；GitHub 讀回 index blob 9bf8db4733e223dd4aa38015ade055ac5b986b26。未完成整體瀏覽器啟動、對局、動畫觀感、FPS、手機或部署確認。尚未達 MDPro 完整演出品質，未新增音效、多人連線，未改正式抽卡站或 Pages 設定。
+
+
+## V0.4（2026-11-30）
+- index.html commit 98cbd0f3e6a255abc463f335113fbdbf5510919f。完整固定上游轉換實測產出 4,644,471 字元 HTML，40 張牌組與 40 個卡圖映射；保留 noindex。18 個新增替換錨點唯一匹配。
+- MDPro3 參考來源：SethPDA/MDPro3 的 PopupDuelSelectCard.cs (blob 42425f70aad6d19b4a7450dfe7ceb15e92902280) 與 PopupDuelPosition.cs (blob e026b8d0ea24b01ea488c6e0e094705fbdacafee)。僅參考選取、確認、表示方式互動行為，未複製 C# 或匯入二進位素材。README 明示使用 MasterDuel Assets；獨立資源授權未確認。
+- 手牌可直接點選合法操作，拖曳門檻、取消拖曳、選取標記、部分場上多選確認、位置圖示及紫金操作選單。隱藏區選牌維持原版流程。未實作手動 SELECT_PLACE、完整多效果選擇、MDPro3 模型/聲音/Shader/動畫素材，未執行瀏覽器整局測試。
+- 網頁採 GitHub Pages 公開部署；防搜尋不是存取控制。正式抽卡站未修改。
