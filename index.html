@@ -381,6 +381,52 @@ globalThis.__phxBeforeAction=o=>{const card=duel.cards.get(phxIntentSourceUid);r
  const boot=`<script>(()=>{document.addEventListener("pointerdown",e=>{globalThis.__phxLastPickEl=e.target.closest(".card,.zvcard");const c=document.getElementById("choice"),inside=e.target.closest("#choice,.card,#phases,#controles,#prompt,#side,#phx-decision,.slot.phx-place-target");if(c&&c.style.display!=="none"&&!e.target.closest("#choice,.card"))globalThis.__phxDismissChoice?.();else if(globalThis.__phxPreviewCancel&&!inside)globalThis.__phxPreviewCancel();},true);})();<\/script>`;
  return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
 }
+function phxDuelUI13(h){
+ const replace=(a,b)=>{if(h.split(a).length!==2)throw Error('PHX V0.6.3 anchor mismatch: '+a.slice(0,80));h=h.replace(a,()=>b);};
+ replace('  slot(foe,"deck",0,"special","Deck");\n  for(let i=4;i>=0;i--) slot(foe,"st",i,"st","M/T");\n  blank();',
+  '  slot(foe,"deck",0,"special","Deck");\n  for(let i=4;i>=0;i--) slot(foe,"st",i,"st","M/T");\n  blank();blank();');
+ replace('  slot(foe,"gy",0,"special","Cementerio");\n  for(let i=4;i>=0;i--) slot(foe,"m",i,"","Monstruo");\n  slot(foe,"banish",0,"banish","Desterradas");',
+  '  blank();\n  for(let i=4;i>=0;i--) slot(foe,"m",i,"","Monstruo");\n  slot(foe,"gy",0,"special","Cementerio");\n  slot(foe,"banish",0,"banish","Desterradas");');
+ replace('  slot(ME,"banish",0,"banish","Desterradas");\n  for(let i=0;i<5;i++) slot(ME,"m",i,"","Monstruo");\n  slot(ME,"gy",0,"special","Cementerio");',
+  '  blank();\n  for(let i=0;i<5;i++) slot(ME,"m",i,"","Monstruo");\n  slot(ME,"gy",0,"special","Cementerio");\n  slot(ME,"banish",0,"banish","Desterradas");');
+ replace('  blank();\n  for(let i=0;i<5;i++) slot(ME,"st",i,"st","M/T");\n  slot(ME,"deck",0,"special","Deck");',
+  '  blank();\n  for(let i=0;i<5;i++) slot(ME,"st",i,"st","M/T");\n  slot(ME,"deck",0,"special","Deck");\n  blank();');
+ replace('function phxResetIntent(){\n  phxClearDecision(false);globalThis.__phxPlaceClick=null;globalThis.__phxPreviewCancel=null;phxPreferredTargetUid=null;',
+  'function phxResetIntent(){\n  phxClearDecision(false);globalThis.__phxPlaceClick=null;globalThis.__phxPreviewCancel=null;globalThis.__phxDirectActivateUid=null;delete document.body.dataset.phxAction;document.getElementById("phx-zone-reopen")?.remove();phxPreferredTargetUid=null;');
+ replace('  if(!zone)return false;const places=phxIdlePlaces(zone);if(!places.length)return false;const current=idle;\n  preferredPlace=null;hidePanel();V.quitarPrevia(false);phxBeginPlace(places,p=>{preferredPlace={zone,slot:p.sequence};o.run();},()=>{preferredPlace=null;if(current)armIdle(current);});return true;',
+  '  if(!zone)return false;const places=phxIdlePlaces(zone);if(!places.length)return false;const current=idle,mode=label==="Activar"?"activate":"set";\n  preferredPlace=null;document.body.dataset.phxAction=mode;hidePanel();V.quitarPrevia(false);phxBeginPlace(places,p=>{preferredPlace={zone,slot:p.sequence};if(mode==="activate")globalThis.__phxDirectActivateUid=card.uid;o.run();},()=>{preferredPlace=null;if(current)armIdle(current);});return true;');
+ replace('  if(!foes.length){const target=document.getElementById("lpOpp")||document.getElementById("topbar");phxDecision(target,"",()=>{globalThis.__phxPreviewCancel=null;send(index);},cancel);return;}',
+  '  if(!foes.length){const target=document.getElementById("lpOpp")||document.getElementById("topbar");phxDecision(target,"",()=>{globalThis.__phxPreviewCancel=null;send(index);},cancel);document.getElementById("phx-intent-arrow")?.remove();return;}');
+ replace('      el.style.zIndex=z;\n      el.style.transform=`translate3d(${x}px,${y}px,${tz}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;',
+  '      if(!mine)rz+=180;\n      el.style.zIndex=z;\n      el.style.transform=`translate3d(${x}px,${y}px,${tz}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;');
+ replace('      const hidden = loc===L.HAND ? !mine\n                   : (loc===L.DECK || loc===L.EXTRA) ? true\n                   : isFD(card.position);',
+  '      const hidden=globalThis.__phxDirectActivateUid===card.uid?false:loc===L.HAND?!mine:(loc===L.DECK||loc===L.EXTRA)?true:isFD(card.position);');
+ replace('badge.textContent="原始 "+data.attack+"/"+data.defense;badge.style.transform=rz===90?"rotate(-90deg)":"none";',
+  'badge.textContent=data.attack+"/"+data.defense;badge.style.transform="rotate("+(-rz)+"deg)";');
+ replace('        y = mine ? grid.offsetHeight - CH*(0.12+0.14*sc) + arc',
+  '        y = mine ? grid.offsetHeight - CH*((innerWidth>900?0.04:0.12)+(innerWidth>900?0.10:0.14)*sc) + arc');
+ replace('function popDamage(){/* LP 的實際增減由 setLP 在生命值旁顯示。 */}',
+  'let phxLastBattleTarget=null;function popDamage(v,player){const target=phxLastBattleTarget&&els.get(phxLastBattleTarget);if(target){const r=target.getBoundingClientRect(),d=document.createElement("div");d.className="phx-card-damage";d.textContent="-"+v;d.style.left=(r.left+r.width/2)+"px";d.style.top=(r.top+r.height/2)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1050);}phxLastBattleTarget=null;}');
+ replace('async function telegraphAttack(uid, targetUid){\n  const a=els.get(uid); if(!a) return;\n  a.classList.add("declaring");',
+  'async function telegraphAttack(uid,targetUid){\n  const a=els.get(uid);if(!a)return;phxLastBattleTarget=targetUid??null;a.classList.add("declaring");if(!targetUid){toast("Ataque directo declarado");await sleep(360);a.classList.remove("declaring");return;}');
+ h=h.replaceAll('repeat(7,var(--colw))','repeat(8,var(--colw))');
+ h=h.replaceAll('V0.6.2','V0.6.3');
+ h=h.replaceAll('v0.6.2','v0.6.3').replaceAll('0.6.2','0.6.3');
+ const css=`
+html,body{max-width:100%;overflow-x:hidden!important}
+#grid{grid-template-columns:repeat(8,var(--colw))!important}
+.phx-stats{bottom:-19px!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;font:900 15px/1 system-ui!important;letter-spacing:.03em!important;-webkit-text-stroke:3px #05070c;paint-order:stroke fill;filter:drop-shadow(0 2px 2px #000);z-index:30!important}
+.card.mine.facedown:not(.enMonton):not(.in-hand) .face.back::after{inset:0!important;background-size:100% 100%!important;mask-image:none!important;mix-blend-mode:screen!important}
+@keyframes phxOwnFaceBreath{from{opacity:.16;filter:brightness(.82) saturate(.82)}to{opacity:.48;filter:brightness(1.2) saturate(1.12)}}
+body[data-phx-action="activate"] .slot.phx-place-target{border-color:#76e8c9!important;box-shadow:inset 0 0 26px #4ce1b866,0 0 20px #4ce1b888!important}body[data-phx-action="set"] .slot.phx-place-target{border-color:#c7a2ff!important;box-shadow:inset 0 0 26px #996fe866,0 0 20px #996fe888!important}
+.phx-card-damage{position:fixed;z-index:700;translate:-50% -50%;color:#f12b2b;font:1000 clamp(42px,6vw,82px)/1 system-ui;-webkit-text-stroke:4px #310000;paint-order:stroke fill;text-shadow:0 4px 12px #000;pointer-events:none;animation:phxCardDamage 1.05s ease-out forwards}@keyframes phxCardDamage{0%{opacity:0;scale:.55}18%{opacity:1;scale:1.15}72%{opacity:1;scale:1}100%{opacity:0;translate:-50% -80%;scale:.9}}
+#phx-zone-reopen{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:610;width:auto;min-width:120px;padding:9px 14px;border:1px solid #d8b66f99;border-radius:7px;background:#111a2aed;color:#f4dfb1;font-weight:800}
+@media(min-width:901px){:root{--colw:184px!important;--mano-mia:1.82!important}#plane{translate:0 26px!important}}
+@media(max-width:900px){.phx-stats{bottom:-14px!important;font-size:10px!important;-webkit-text-stroke:2px #05070c}}
+`;
+ const boot=`<script>(()=>{const minimize=()=>{const v=document.getElementById("zoneview");if(!v||getComputedStyle(v).display==="none")return;v.style.display="none";let b=document.getElementById("phx-zone-reopen");if(!b){b=document.createElement("button");b.id="phx-zone-reopen";b.textContent="繼續選牌";b.onclick=e=>{e.stopPropagation();v.style.display="flex";b.remove();};document.body.appendChild(b);}};document.addEventListener("pointerdown",e=>{const v=document.getElementById("zoneview");if(v&&getComputedStyle(v).display!=="none"&&e.target===v){e.stopPropagation();document.body.classList.contains("phx-selecting")?minimize():v.style.setProperty("display","none");}},true);document.addEventListener("click",e=>{if(e.target.closest("#zoneview .zvclose")&&document.body.classList.contains("phx-selecting"))setTimeout(minimize,0);},true);})();<\/script>`;
+ return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
+}
 function patch(source,rows,extras,dictionary,translateSource){
  let h=source;
  const painful=rows.find(x=>x.slot===30);if(painful)painful.desc="①：發動這張卡的玩家從自己的牌組選 5 張不同的卡給對手確認；對手從中選 1 張。被選的卡加入發動者手牌，其餘 4 張送去發動者的休假區。";
@@ -423,9 +469,9 @@ function patch(source,rows,extras,dictionary,translateSource){
  replace('</head>','<style>body{background-color:#100b1d;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}#menu{background:radial-gradient(ellipse at 50% 38%,#33234f,#100b1d 65%,#080710)}#menu .mcaja{background:linear-gradient(150deg,#271b3c,#100b1c);border-color:#bc9b61;box-shadow:0 0 70px #8c64c02b,0 20px 70px #0009}#menu h1{font-size:clamp(22px,4.8vw,39px);letter-spacing:.15em;color:#ead5a6}#menu .msub{color:#c2b0dc;letter-spacing:.12em}.phx-notice{font-size:13px;line-height:1.85;color:#c6b4dc;text-align:center;margin:12px 0 20px}#menu [hidden],#btnUnstick[hidden]{display:none!important}#menu .mbig{border-radius:5px}#menu .mcaja{max-width:94vw}#menu #mAvatares,#menu label:has(+ #mAvatares){display:none}</style></head>');
  if(deck.length!==40||new Set(deck).size!==40)throw Error("invalid deck");
  replace('<button class="mbig sec" id="irOpciones">對戰設定</button>','<button class="mbig sec" id="irOpciones">對戰設定</button><p style="font-size:10px;text-align:center;opacity:.65;margin-top:18px">V0.6.0 · <a style="color:inherit" href="https://github.com/Phoenixes-Marketing/phoenixes-duel/tree/experiment/goat-web-v0.1" target="_blank" rel="noopener">原始碼與授權</a></p>');
- return {html:phxDuelUI12(phxDuelUI11(phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h))))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
+ return {html:phxDuelUI13(phxDuelUI12(phxDuelUI11(phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h)))))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
 }
-document.querySelector("main small").textContent="INTERNAL EDITION · V0.6.2";document.querySelector("main .foot").firstChild.textContent="V0.6.2 · ";
+document.querySelector("main small").textContent="INTERNAL EDITION · V0.6.3";document.querySelector("main .foot").firstChild.textContent="V0.6.3 · ";
 const status=document.getElementById("status"),load=document.getElementById("load"),file=document.getElementById("file"),recovery=document.getElementById("recovery"),progress=document.getElementById("progress");
 let loading=false;
 function failed(e){status.textContent="載入失敗："+(e?.message||"請檢查網路連線")+"。請重新載入。";recovery.hidden=false;progress.hidden=true;load.disabled=false;loading=false;}

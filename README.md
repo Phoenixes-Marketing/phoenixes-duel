@@ -1,6 +1,6 @@
-# Phoenixes Duel — V0.6.2 Reversible Action Preview
+# Phoenixes Duel — V0.6.3 MD-style Field Readability
 
-40 張固定牌組已配置，繁體中文化主要操作、大廳、提示、區域與回合。原本 OCGCore WASM 保留。V0.6.2 讓出勤、蓋放與攻擊在按下 ✓ 前維持可取消預覽，並改為正面垂直牌桌、無區域文字的發光選擇。尚未完成完整 04 裁定、實體手機、Safari 及多人對戰測試。
+40 張固定牌組已配置，繁體中文化主要操作、大廳、提示、區域與回合。原本 OCGCore WASM 保留。V0.6.3 將休假區與辭退區移至工作區右側、反轉對手卡牌方向，並補上場上數值、目標傷害字樣及完整卡面大小的我方蓋卡呼吸提示。尚未完成完整 04 裁定、實體手機、Safari 及多人對戰測試。
 
 來源：Goat Format Simulator commit 12c0f5ec3a5a4049d5c8d9f0c21fbf31df803f35（AGPL-3.0-or-later），完整來源 https://github.com/cecco2003/goat-format-simulator/tree/12c0f5ec3a5a4049d5c8d9f0c21fbf31df803f35 。
 補充六張 Lua 原型：Project Ignis CardScripts（Copyright 2020 Project Ignis contributors，AGPL-3.0-or-later；https://github.com/ProjectIgnis/CardScripts）。各腳本 blob SHA 與來源路徑見 card-map.json；修改與補充腳本完整保留在 index.html。兩方固定 40 張，新增卡數據依同事參考版，Google Drive 已確認 00–40 PNG 清單齊全，未逐張讀取圖內文字。沿用既有 WebP，未另行公開原始 PNG。衍生物仍文字顯示。
@@ -8,6 +8,16 @@
 靜態驗證：直接以固定來源 HTML 執行 patch，生成 4634591 字元，40 個不同牌組 ID、40 個卡圖映射、221 個固定翻譯詞及動態翻譯。未執行實際對局，部分罕見訊息/引擎原始錯誤仍可能未翻譯；新增 Lua 相容性需真機對局驗證。04 與 2005 規則差異未完成核對。不要視為正式版。
 
 透過既有獨立 Pages 網址進入試玩（若設定仍指向本分支）。不修改原抽卡專案。
+
+## V0.6.3（2026-11-30）
+
+- 休假區、辭退區移到雙方工作區右側；牌桌維持正面垂直並再次放大、下移，手牌也往下調整。
+- 對手手牌、場上卡與牌堆改為面向對手的反轉方向。
+- 表側同仁卡下方顯示白字黑框的 `攻擊力/守備力`；攻擊對方同仁造成傷害時，目標卡附近顯示紅色傷害數字。
+- 直接攻擊不再畫箭頭；一般魔法「直接發動」使用表側發動預覽，不再與蓋放視覺混淆。
+- 我方蓋卡的半透明正面呼吸提示改為完整覆蓋整張卡面。
+- 隱藏區選牌視窗可點空白縮小並保留「繼續選牌」入口；非選擇狀態可直接關閉。
+- 詳細變更與驗收範圍見 `docs/V0.6.3-CHANGELOG.md`。
 
 ## V0.6.2（2026-11-30）
 

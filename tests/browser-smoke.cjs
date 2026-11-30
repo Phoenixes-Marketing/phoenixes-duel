@@ -29,7 +29,7 @@ async function openHome(context, label) {
 
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
-  assert.match(await page.title(), /V0\.6\.2/);
+  assert.match(await page.title(), /V0\.6\.3/);
   assert.equal(engineRequests.filter((url) => /engine\/chunks/.test(url)).length, 27);
   assert.equal(engineRequests.filter((url) => /goat-simulador|cdn\.jsdelivr/.test(url)).length, 0, "不應改走外部引擎備援");
   assert.equal(problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);
@@ -89,6 +89,38 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
     assert.equal(flatBoard.tilt, "0deg", "牌桌仍保留斜角視角");
     assert.doesNotMatch(flatBoard.planeTransform, /matrix3d/, "牌桌仍使用 3D 傾斜轉換");
     assert.equal(flatBoard.labelDisplay, "none", "場地格仍顯示工作區／魔陷區文字");
+    const boardLayout = await desktopRun.page.evaluate(() => {
+      const grid = document.getElementById("grid");
+      const owners = [...new Set([...grid.querySelectorAll('.slot[data-zone="m"]')].map((slot) => slot.dataset.owner))];
+      const pilesRight = owners.every((owner) => {
+        const monsters = [...grid.querySelectorAll(`.slot[data-owner="${owner}"][data-zone="m"]`)].map((slot) => slot.getBoundingClientRect());
+        const piles = [...grid.querySelectorAll(`.slot[data-owner="${owner}"][data-zone="gy"],.slot[data-owner="${owner}"][data-zone="banish"]`)].map((slot) => slot.getBoundingClientRect());
+        return piles.length === 2 && piles.every((pile) => pile.left > Math.max(...monsters.map((monster) => monster.left)));
+      });
+      const opponent = [...document.querySelectorAll("#cardLayer .card:not(.mine)")].find((card) => {
+        const rect = card.getBoundingClientRect();
+        return rect.width > 1 && rect.height > 1;
+      });
+      const rotation = Number(opponent?.style.transform.match(/rotateZ\(([-\d.]+)deg\)/)?.[1] || 0);
+      return { columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length, pilesRight, rotation };
+    });
+    assert.equal(boardLayout.columns, 8, "牌桌沒有使用右側休假區／辭退區配置");
+    assert.equal(boardLayout.pilesRight, true, "休假區或辭退區沒有放在工作區右側");
+    assert.ok(Math.abs(boardLayout.rotation) >= 150, `對手卡牌方向沒有反轉：${boardLayout.rotation}`);
+
+    await desktopRun.page.evaluate(() => {
+      document.getElementById("zoneview").style.display = "flex";
+      document.body.classList.add("phx-selecting");
+    });
+    await desktopRun.page.locator("#zoneview").click({ position: { x: 4, y: 4 } });
+    await desktopRun.page.locator("#zoneview").waitFor({ state: "hidden" });
+    assert.equal(await desktopRun.page.locator("#phx-zone-reopen").isVisible(), true, "選牌視窗點空白後沒有縮小入口");
+    await desktopRun.page.locator("#phx-zone-reopen").click();
+    assert.equal(await desktopRun.page.locator("#zoneview").isVisible(), true, "縮小後無法返回選牌視窗");
+    await desktopRun.page.evaluate(() => {
+      document.body.classList.remove("phx-selecting");
+      document.getElementById("zoneview").style.display = "none";
+    });
 
     const firstPlayable = desktopRun.page.locator("#cardLayer .card.playable, #cardLayer .card.usable").first();
     await firstPlayable.click();
@@ -158,9 +190,11 @@ async function startDuel(page, { waitForPlayable = true } = {}) {
       const setGhost = await ownSet.first().evaluate((element) => ({
         animation: getComputedStyle(element.querySelector(".face.back"), "::after").animationName,
         background: getComputedStyle(element.querySelector(".face.back"), "::after").backgroundImage,
+        inset: getComputedStyle(element.querySelector(".face.back"), "::after").inset,
       }));
       assert.match(setGhost.animation, /phxOwnFaceBreath/);
       assert.notEqual(setGhost.background, "none", "我方蓋卡沒有半透明正面卡圖");
+      assert.equal(setGhost.inset, "0px", "我方蓋卡的半透明正面卡圖沒有鋪滿卡面");
     }
     const controls = desktopRun.page.locator("#controles");
     await controls.waitFor({ state: "visible", timeout: 10_000 });
