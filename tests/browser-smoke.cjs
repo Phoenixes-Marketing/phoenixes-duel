@@ -29,7 +29,7 @@ async function openHome(context, label) {
 
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "開始單人對戰", exact: true }).waitFor({ timeout: 30_000 });
-  assert.match(await page.title(), /V0\.6\.5/);
+  assert.match(await page.title(), /V0\.6\.6/);
   assert.equal(engineRequests.filter((url) => /engine\/chunks/.test(url)).length, 27);
   assert.equal(engineRequests.filter((url) => /goat-simulador|cdn\.jsdelivr/.test(url)).length, 0, "不應改走外部引擎備援");
   assert.equal(problems.filter((text) => /anchor missing|V0\.6 anchor mismatch|原始檔版本不符/.test(text)).length, 0);

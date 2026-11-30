@@ -521,6 +521,48 @@ function phxDuelUI15(h){
  const boot=`<script>(()=>{const sync=()=>{if(innerWidth<=900)return;const s=Math.min(innerWidth/1920,innerHeight/1080),r=document.documentElement.style,set=(k,v)=>r.setProperty(k,v);set("--phx-board-x",480*s+"px");set("--phx-board-y",89*s+"px");set("--phx-board-scale",.92*s);set("--phx-side-x",75*s+"px");set("--phx-side-y",89*s+"px");set("--phx-side-scale",1.05*s);set("--phx-prompt-x",1675*s+"px");set("--phx-prompt-y",850*s+"px");set("--phx-prompt-scale",.93*s);set("--phx-actions-x",1409*s+"px");set("--phx-actions-y",521*s+"px");set("--phx-actions-scale",1.2*s);set("--phx-banner-x",1067.42*s+"px");set("--phx-banner-y",465*s+"px");set("--phx-topbar-h",80*s+"px");};const dock=()=>{const d=document.querySelector("#grid .divider"),p=document.getElementById("phases"),c=document.getElementById("controles");if(d&&p&&p.parentElement!==d)d.appendChild(p);if(d&&c&&c.parentElement!==d)d.appendChild(c);};sync();dock();requestAnimationFrame(dock);addEventListener("resize",sync);new MutationObserver(dock).observe(document.body,{childList:true,subtree:true});})();<\/script>`;
  return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
 }
+function phxDuelUI16(h){
+ const replace=(a,b)=>{if(h.split(a).length!==2)throw Error('PHX V0.6.6 anchor mismatch: '+a.slice(0,80));h=h.replace(a,()=>b);};
+ replace('}else badge?.remove();','}else if(loc!==L.MZONE)badge?.remove();');
+ h=h.replaceAll('V0.6.5','V0.6.6').replaceAll('v0.6.5','v0.6.6').replaceAll('0.6.5','0.6.6');
+ const css=`
+:root{--colw:145px!important;--cw:112px!important;--ch:163px!important;--mano-mia:.97826!important;--mano-rival:.73913!important}
+html,body{width:100%;height:100%;overflow:hidden!important}
+body{-webkit-touch-callout:none}
+img,.card,.face,.zvcard{-webkit-user-drag:none!important;user-drag:none!important;-webkit-user-select:none!important;user-select:none!important}
+#wrap{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important}
+#stage{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important;padding:0!important;overflow:hidden!important}
+#plane{position:absolute!important;left:var(--phx-board-x)!important;top:var(--phx-board-y)!important;translate:0!important;transform:scale(var(--phx-board-scale))!important;transform-origin:0 0!important}
+#grid{padding:70px!important;grid-template-columns:repeat(7,145px)!important;grid-template-rows:170px 170px 80px 170px 170px!important;column-gap:20px!important;row-gap:20px!important}
+#grid .slot{width:145px!important;height:170px!important;min-width:145px!important;min-height:170px!important;place-self:center!important}
+#grid .slot .card:not(.in-hand){width:112px!important;height:163px!important}
+#grid .phx-lp-opp{translate:34px -292px!important;scale:1.4!important}
+#grid .phx-lp-me{translate:-34px 292px!important;scale:1.4!important}
+#grid .slot[data-zone="banish"][data-owner="0"]{translate:0 4px!important}
+#grid .slot[data-zone="banish"][data-owner="1"]{translate:0 -4px!important}
+#grid .divider{width:100%!important;justify-self:stretch!important}
+#grid .divider #phases{gap:12px!important;padding:0!important;border-radius:4px!important;background:transparent!important;transform:scale(1.05)!important;transform-origin:center!important}
+#grid .divider #phases>*{width:100px!important;height:35px!important;min-height:35px!important;margin:0!important;border-radius:4px!important;background:#121c31!important;color:#cbd4e1!important;font-size:var(--phx-phase-font,14px)!important;font-weight:700!important;line-height:1!important;transform:none!important;translate:none!important;scale:1!important}
+#grid .divider #phases>*+*{margin-left:0!important}#grid .divider #phases>*+*::before{display:none!important}
+#grid .divider #phases>*.on,#grid .divider #phases>*.active{border-color:#e0b864!important;background:#121c31!important;color:#f2cb68!important;box-shadow:inset 0 0 0 1px #e0b8643d!important;font-weight:800!important;transform:none!important;translate:none!important;scale:1!important}
+#grid .divider #controles{position:absolute!important;inset:auto -70px auto auto!important;top:50%!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;width:auto!important;transform:translateY(-50%) scale(1.30435)!important;transform-origin:right center!important;z-index:360!important}
+#grid .divider #controles button{width:auto!important;min-width:100px!important;height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:4px!important;font-size:15px!important}
+#grid .divider #controles .cIco{display:none!important}
+#grid .divider #controles .cFin{border-color:#9a4d42!important;background:#4d211f!important;color:#ffc2b7!important}
+#side,body.phx-detail-open #side{position:fixed!important;inset:auto!important;left:var(--phx-side-x)!important;top:var(--phx-side-y)!important;transform:scale(var(--phx-side-scale))!important;transform-origin:0 0!important}
+@media(min-width:901px){#side{display:block!important;width:350px!important;min-width:350px!important;max-width:350px!important;height:860px!important;resize:none!important;overflow:auto!important;z-index:120!important}}
+#prompt{position:fixed!important;left:var(--phx-prompt-x)!important;top:var(--phx-prompt-y)!important;right:auto!important;bottom:auto!important;width:240px!important;max-width:240px!important;max-height:220px!important;transform:scale(var(--phx-prompt-scale))!important;transform-origin:0 0!important;overflow:auto!important}
+#banner{position:fixed!important;left:var(--phx-banner-x)!important;top:var(--phx-banner-y)!important;font-size:16px!important}
+#topbar{height:var(--phx-topbar-h)!important;min-height:var(--phx-topbar-h)!important;font-size:16px!important}
+#topbar button{font-size:15px!important}
+#side,#prompt,#choice,#zoneview,.phx-dialog{font-size:var(--phx-panel-font,16px)!important}
+#detail .dtitle{font-size:24px!important;line-height:1.35!important}#detail .dmeta,#detail .dstats{font-size:16px!important}#detail .dtext{font-size:18px!important;line-height:1.7!important}
+#prompt .ptitle,#choice .ctitle{font-size:19px!important;line-height:1.45!important}#prompt .psub,#choice .csub{font-size:16px!important;line-height:1.6!important}
+.phx-stats{display:block!important;visibility:visible!important;opacity:1!important;bottom:5px!important;z-index:80!important;font:900 var(--phx-stat-font,17px)/1 system-ui!important;letter-spacing:.08em!important;-webkit-text-stroke:3px #05070c!important;paint-order:stroke fill!important;text-shadow:0 2px 4px #000!important;pointer-events:none!important;transition:none!important;animation:none!important}
+`;
+ const boot=`<script>(()=>{const root=document.documentElement.style,put=(k,v)=>root.setProperty(k,v),dock=()=>{const d=document.querySelector("#grid .divider"),p=document.getElementById("phases"),c=document.getElementById("controles");if(d&&p&&p.parentElement!==d)d.appendChild(p);if(d&&c&&c.parentElement!==d)d.appendChild(c);},sync=()=>{const mobileDetail=innerWidth<=900&&document.body.classList.contains("phx-detail-open"),collapsed=document.body.classList.contains("phx-side-collapsed")||innerWidth<=900,s=collapsed?Math.min(innerWidth*.86/(1275*.92),innerHeight*.92/(980*.92)):Math.min(innerWidth/1920,innerHeight*.96/(980*.92)),ox=(innerWidth-1920*s)/2,boardW=1275*.92*s,boardH=980*.92*s,boardX=collapsed?(innerWidth-boardW)/2:ox+480*s,boardY=(innerHeight-boardH)/2,sideScale=mobileDetail?Math.min(1.05*s,(innerHeight-54)/860):1.05*s,sideX=collapsed?12:ox+75*s,sideY=mobileDetail?50:(innerHeight-860*sideScale)/2,promptW=240*.93*s,promptH=220*.93*s,promptX=collapsed?innerWidth-promptW-12:ox+1675*s,promptY=collapsed?innerHeight-promptH-12:boardY+(850-89)*s,bannerX=collapsed?innerWidth/2:ox+1067.42*s,boardScale=.92*s;put("--phx-board-x",boardX+"px");put("--phx-board-y",boardY+"px");put("--phx-board-scale",boardScale);put("--phx-side-x",sideX+"px");put("--phx-side-y",sideY+"px");put("--phx-side-scale",sideScale);put("--phx-prompt-x",promptX+"px");put("--phx-prompt-y",promptY+"px");put("--phx-prompt-scale",.93*s);put("--phx-banner-x",bannerX+"px");put("--phx-banner-y",boardY+(465-89)*s+"px");put("--phx-topbar-h",Math.max(46,80*s)+"px");put("--phx-phase-font",Math.min(22,Math.max(14,13/boardScale))+"px");put("--phx-stat-font",Math.min(26,Math.max(17,15/boardScale))+"px");put("--phx-panel-font",Math.min(21,Math.max(16,14/Math.max(sideScale,.01)))+"px");};const protect=()=>document.querySelectorAll("img").forEach(img=>img.draggable=false);sync();dock();protect();requestAnimationFrame(()=>{sync();dock();protect();});addEventListener("resize",sync);visualViewport?.addEventListener("resize",sync);document.addEventListener("contextmenu",e=>e.preventDefault(),true);document.addEventListener("dragstart",e=>{if(e.target.closest?.("img,.card,.zvcard"))e.preventDefault();},true);new MutationObserver(()=>{dock();protect();sync();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});})();<\/script>`;
+ return h.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>boot+'</body>');
+}
 function patch(source,rows,extras,dictionary,translateSource){
  let h=source;
  const painful=rows.find(x=>x.slot===30);if(painful)painful.desc="①：發動這張卡的玩家從自己的牌組選 5 張不同的卡給對手確認；對手從中選 1 張。被選的卡加入發動者手牌，其餘 4 張送去發動者的休假區。";
@@ -563,9 +605,9 @@ function patch(source,rows,extras,dictionary,translateSource){
  replace('</head>','<style>body{background-color:#100b1d;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}#menu{background:radial-gradient(ellipse at 50% 38%,#33234f,#100b1d 65%,#080710)}#menu .mcaja{background:linear-gradient(150deg,#271b3c,#100b1c);border-color:#bc9b61;box-shadow:0 0 70px #8c64c02b,0 20px 70px #0009}#menu h1{font-size:clamp(22px,4.8vw,39px);letter-spacing:.15em;color:#ead5a6}#menu .msub{color:#c2b0dc;letter-spacing:.12em}.phx-notice{font-size:13px;line-height:1.85;color:#c6b4dc;text-align:center;margin:12px 0 20px}#menu [hidden],#btnUnstick[hidden]{display:none!important}#menu .mbig{border-radius:5px}#menu .mcaja{max-width:94vw}#menu #mAvatares,#menu label:has(+ #mAvatares){display:none}</style></head>');
  if(deck.length!==40||new Set(deck).size!==40)throw Error("invalid deck");
  replace('<button class="mbig sec" id="irOpciones">對戰設定</button>','<button class="mbig sec" id="irOpciones">對戰設定</button><p style="font-size:10px;text-align:center;opacity:.65;margin-top:18px">V0.6.0 · <a style="color:inherit" href="https://github.com/Phoenixes-Marketing/phoenixes-duel/tree/experiment/goat-web-v0.1" target="_blank" rel="noopener">原始碼與授權</a></p>');
- return {html:phxDuelUI15(phxDuelUI14(phxDuelUI13(phxDuelUI12(phxDuelUI11(phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h)))))))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
+ return {html:phxDuelUI16(phxDuelUI15(phxDuelUI14(phxDuelUI13(phxDuelUI12(phxDuelUI11(phxDuelUI10(phxFinish08(phxPlay07(phxLayout06(phxComfort(phxInteraction(phxCinematic(h))))))))))))).replace("</head>",()=>"<meta name=\"robots\" content=\"noindex,nofollow,noimageindex\">"+"</head>"),deck,art};
 }
-document.querySelector("main small").textContent="INTERNAL EDITION · V0.6.5";document.querySelector("main .foot").firstChild.textContent="V0.6.5 · ";
+document.querySelector("main small").textContent="INTERNAL EDITION · V0.6.6";document.querySelector("main .foot").firstChild.textContent="V0.6.6 · ";
 const status=document.getElementById("status"),load=document.getElementById("load"),file=document.getElementById("file"),recovery=document.getElementById("recovery"),progress=document.getElementById("progress");
 let loading=false;
 function failed(e){status.textContent="載入失敗："+(e?.message||"請檢查網路連線")+"。請重新載入。";recovery.hidden=false;progress.hidden=true;load.disabled=false;loading=false;}
