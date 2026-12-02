@@ -6,7 +6,7 @@ const SFX = ['click', 'draw', 'place', 'summon', 'summon_big', 'spell', 'trap', 
 /* 各音效的相對音量 */
 const VOL = { click: .35, draw: .5, place: .6, absorb: .35, stat_up: .5, stat_dn: .5, phase: .55, dash: .7, chain: .8, chain_break: .75, heal: .7, damage: .9, impact: 1, final: 1, start: .9, battle: .85, turn: .7, turn_opp: .7, victory: .85, defeat: .85 };
 const LOOP = { duel: 58.1818, lobby: 45.7143, xmas: 58.1818 };
-const V = '?v=1201snd';
+const V = '?v=1202snd';
 let ctx = null, master, musicBus, sfxBus, comp;
 let musicOn = true, sfxOn = true;
 try { musicOn = localStorage.getItem('fwduel-music') !== 'off'; sfxOn = localStorage.getItem('fwduel-sfx') !== 'off'; } catch (e) { }

@@ -122,11 +122,8 @@ const isPlayableCardId = i => Number.isInteger(i) && i >= 1 && i <= 40;
 /* 手牌發動的同仁效果、只在主要階段起動的手牌效果 */
 const HANDFX = new Set(['ash', 'maxx', 'veiler', 'droll', 'crow']);
 
-/* 禁止・限制卡表：卡名 → 最多張數（0＝禁止）；沒列出的卡最多 3 張 */
+/* 原始 40 張卡池不套用個別禁限卡；每種卡沿用最多 3 張的通用規則。 */
 const LIMIT = {};
-[[1, [11, 1, 22, 25, 26, 20, 24, 30, 27, 33, 40, 7, 18, 45, 46, 48, 53, 54, 55, 56, 57, 60, 61, 70, 72, 75, 82, 86, 90, 94, 95, 98, 101]],
- [2, [29, 28, 50, 51, 52, 59, 62, 63, 68, 76, 80, 81, 91, 92, 93, 100, 104]]
-].forEach(([n, ids]) => ids.forEach(i => { LIMIT[D[i].name] = n; }));
 const maxCopies = i => (D[i] && LIMIT[D[i].name] != null) ? LIMIT[D[i].name] : 3;
 const DEFAULT_DECK = Array.from({ length: 40 }, (_, i) => i + 1);
 function deckProblem(dk) {
