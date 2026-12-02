@@ -114,9 +114,11 @@ S(104, '權力真空', 'normal', 'drnm');
 /* 西趴衍生物（「西趴主揪」產生） */
 D[105] = { img: 105, name: '西趴衍生物', kind: 'm', attr: '地', lvl: 1, type: '西趴派', atk: 0, def: 0, fx: 'token', token: true };
 const TOKEN_IDS = [41, 42, 43, 44, 105];
-/* 可放進牌組的卡：1–40、45–104 */
-const CARD_IDS = []; for (let i = 1; i <= 104; i++) if (i < 41 || i > 44) CARD_IDS.push(i);
+/* 現行卡池只開放原始 40 張；擴充卡資料保留，代幣仍由效果產生。 */
+const CARD_IDS = Array.from({ length: 40 }, (_, i) => i + 1);
+const ALL_CARD_IDS = []; for (let i = 1; i <= 104; i++) if (i < 41 || i > 44) ALL_CARD_IDS.push(i);
 const isCardId = i => Number.isInteger(i) && ((i >= 1 && i <= 40) || (i >= 45 && i <= 104));
+const isPlayableCardId = i => Number.isInteger(i) && i >= 1 && i <= 40;
 /* 手牌發動的同仁效果、只在主要階段起動的手牌效果 */
 const HANDFX = new Set(['ash', 'maxx', 'veiler', 'droll', 'crow']);
 
@@ -129,7 +131,7 @@ const maxCopies = i => (D[i] && LIMIT[D[i].name] != null) ? LIMIT[D[i].name] : 3
 const DEFAULT_DECK = Array.from({ length: 40 }, (_, i) => i + 1);
 function deckProblem(dk) {
   if (!Array.isArray(dk) || dk.length < 40 || dk.length > 60) return 'size';
-  const c = {}; for (const i of dk) { if (!isCardId(i)) return 'id'; const n = D[i].name; c[n] = (c[n] || 0) + 1; if (c[n] > maxCopies(i)) return n; }
+  const c = {}; for (const i of dk) { if (!isPlayableCardId(i)) return 'id'; const n = D[i].name; c[n] = (c[n] || 0) + 1; if (c[n] > maxCopies(i)) return n; }
   return '';
 }
 function validDeck(dk) { return !deckProblem(dk); }
@@ -1531,7 +1533,7 @@ IGN.chaos = {
 };
 
 /* 電腦練習用的牌組（隨機挑一副） */
-const AI_DECKS = [
+const ALL_AI_DECKS = [
   DEFAULT_DECK,
   [46, 2, 3, 66, 66, 65, 65, 52, 51, 45, 47, 47, 50, 80, 85, 85, 87, 18, 79, 12, 12,
     22, 55, 54, 57, 83, 31, 95, 58, 25,
@@ -1540,6 +1542,7 @@ const AI_DECKS = [
     22, 98, 55, 57, 53, 94, 96, 97, 59, 91, 93, 104,
     60, 61, 62, 64, 101, 84, 68, 39]
 ];
-const api = { Duel, D, TYPES, GameOver, validDeck, DEFAULT_DECK, CARD_IDS, TOKEN_IDS, isCardId, AI_DECKS, LIMIT, maxCopies };
+const AI_DECKS = ALL_AI_DECKS.filter(d => d.every(isPlayableCardId));
+const api = { Duel, D, TYPES, GameOver, validDeck, DEFAULT_DECK, CARD_IDS, ALL_CARD_IDS, TOKEN_IDS, isCardId, isPlayableCardId, AI_DECKS, LIMIT, maxCopies };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FW = api;
 })(typeof window !== 'undefined' ? window : globalThis);
